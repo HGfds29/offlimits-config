@@ -59,59 +59,6 @@
     0% { background-position: -420px 0; }
     100% { background-position: 420px 0; }
   }
-  @keyframes pulseDot {
-    0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,.45); }
-    50% { box-shadow: 0 0 0 5px rgba(88,166,255,0); }
-  }
-
-  /* 顶部栏 */
-  .repo-bar {
-    height: 46px;
-    flex-shrink: 0;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 0 14px;
-  }
-  .repo-brand {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-weight: 700;
-    font-size: 13.5px;
-    white-space: nowrap;
-  }
-  .repo-brand .dot {
-    width: 8px; height: 8px; border-radius: 50%;
-    background: var(--blue);
-    animation: pulseDot 2.2s ease-in-out infinite;
-  }
-  .repo-brand .sub { color: var(--muted); font-weight: 400; }
-  .bar-spacer { flex: 1; }
-
-  .bar-btn {
-    height: 30px;
-    padding: 0 11px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: var(--panel-2);
-    color: var(--text-2);
-    cursor: pointer;
-    font-size: 12px;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    transition: color .18s var(--ease), border-color .18s var(--ease),
-                background .18s var(--ease), transform .12s var(--ease);
-  }
-  .bar-btn:hover { color: var(--text); border-color: var(--line-2); background: var(--panel-3); }
-  .bar-btn:active { transform: scale(.96); }
-  .bar-btn.active { color: var(--blue); border-color: var(--blue-line); background: var(--blue-bg); }
-  .bar-btn .rot { display: inline-block; }
-  .bar-btn.spinning .rot { animation: spin .7s linear; }
-
   /* 版本对比抽屉 */
   .compare-drawer {
     max-height: 0;
@@ -136,7 +83,7 @@
     padding: 8px 14px;
   }
   .compare-drawer label { font-size: 12px; color: var(--muted); }
-  .compare-drawer input {
+  .compare-drawer input, .compare-drawer select {
     height: 30px;
     padding: 0 10px;
     border-radius: 6px;
@@ -149,7 +96,9 @@
     color: var(--text);
     transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
   }
-  .compare-drawer input:focus {
+  .compare-drawer select { width: 280px; cursor: pointer; }
+  .compare-drawer select:disabled { color: var(--dim); cursor: default; }
+  .compare-drawer input:focus, .compare-drawer select:focus {
     border-color: var(--blue);
     box-shadow: 0 0 0 3px rgba(88,166,255,.13);
   }
@@ -168,14 +117,10 @@
   .primary-btn:hover { background: #235a96; }
   .primary-btn:active { transform: scale(.96); }
 
-  /* 主体 */
-  .shell {
-    flex: 1;
-    min-height: 0;
-    display: flex;
-  }
+  /* 主体骨架 */
+  .shell { flex: 1; min-height: 0; display: flex; }
 
-  /* 左侧时间线 */
+  /* 左侧提交时间线 */
   aside.left {
     width: 280px;
     flex-shrink: 0;
@@ -195,11 +140,7 @@
     color: var(--muted);
     font-weight: 600;
   }
-  #timeline {
-    flex: 1;
-    overflow-y: auto;
-    padding: 6px;
-  }
+  #timeline { flex: 1; overflow-y: auto; padding: 6px; }
   .c-item {
     position: relative;
     padding: 10px 10px 10px 13px;
@@ -225,10 +166,7 @@
     transition: opacity .2s var(--ease), transform .22s var(--ease);
   }
   .c-item:hover { background: #131b27; border-color: #1f2b3c; transform: translateX(2px); }
-  .c-item.active {
-    background: #13243a;
-    border-color: #2b5587;
-  }
+  .c-item.active { background: #13243a; border-color: #2b5587; }
   .c-item.active::before { opacity: 1; transform: scaleY(1); }
 
   .c-top {
@@ -264,17 +202,10 @@
     align-items: center;
     gap: 6px;
   }
-  .c-sha {
-    font-family: var(--mono);
-    color: #9db7d4;
-  }
-  .c-dot {
-    width: 5px; height: 5px; border-radius: 50%;
-    background: var(--blue);
-    display: inline-block;
-  }
+  .c-sha { font-family: var(--mono); color: #9db7d4; }
+  .c-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--blue); display: inline-block; }
 
-  /* 右侧主区 */
+  /* 右侧详情主区 */
   main.right {
     flex: 1;
     min-width: 0;
@@ -299,12 +230,7 @@
     flex-wrap: wrap;
     gap: 10px;
   }
-  .head-left h2 {
-    margin: 0;
-    font-size: 17px;
-    font-weight: 750;
-    color: #f3f8ff;
-  }
+  .head-left h2 { margin: 0; font-size: 17px; font-weight: 750; color: #f3f8ff; }
   .ver-tag {
     padding: 3px 10px;
     border-radius: 6px;
@@ -331,19 +257,8 @@
     border-radius: 5px;
   }
 
-  .head-right {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    gap: 8px;
-  }
-  .view-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+  .view-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .view-seg {
     display: inline-flex;
     border: 1px solid var(--line);
@@ -361,18 +276,8 @@
     transition: background .18s var(--ease), color .18s var(--ease);
   }
   .view-seg button:hover { color: var(--text); }
-  .view-seg button.active {
-    background: var(--blue-bg);
-    color: var(--blue);
-    font-weight: 650;
-  }
-  .export-row {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 12px;
-    color: var(--muted);
-  }
+  .view-seg button.active { background: var(--blue-bg); color: var(--blue); font-weight: 650; }
+  .export-row { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
   .export-btn {
     height: 28px;
     padding: 0 10px;
@@ -409,18 +314,8 @@
     padding: 0 11px;
     transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
   }
-  .search-wrap:focus-within {
-    border-color: var(--blue);
-    box-shadow: 0 0 0 3px rgba(88,166,255,.12);
-  }
-  .search-wrap input {
-    flex: 1;
-    border: 0;
-    outline: 0;
-    background: transparent;
-    font-size: 12.5px;
-    color: var(--text);
-  }
+  .search-wrap:focus-within { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(88,166,255,.12); }
+  .search-wrap input { flex: 1; border: 0; outline: 0; background: transparent; font-size: 12.5px; color: var(--text); }
   .search-wrap input::placeholder { color: var(--dim); }
 
   .mini-btn {
@@ -436,6 +331,9 @@
   }
   .mini-btn:hover { color: var(--text); border-color: var(--line-2); }
   .mini-btn:active { transform: scale(.96); }
+  .mini-btn.active { color: var(--blue); border-color: var(--blue-line); background: var(--blue-bg); }
+  .mini-btn .rot { display: inline-block; }
+  .mini-btn.spinning .rot { animation: spin .7s linear; }
 
   /* 文件下拉 */
   .dropdown { position: relative; }
@@ -457,9 +355,7 @@
     transition: border-color .18s var(--ease);
   }
   .dd-trigger:hover { border-color: var(--line-2); }
-  .dd-trigger span:first-child {
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
+  .dd-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .dd-trigger .caret {
     width: 0; height: 0;
     border-left: 4px solid transparent;
@@ -487,11 +383,7 @@
     pointer-events: none;
     transition: opacity .18s var(--ease), transform .2s var(--ease);
   }
-  .dropdown.open .dd-menu {
-    opacity: 1;
-    transform: none;
-    pointer-events: auto;
-  }
+  .dropdown.open .dd-menu { opacity: 1; transform: none; pointer-events: auto; }
   .dd-opt {
     padding: 8px 10px;
     border-radius: 6px;
@@ -526,27 +418,17 @@
   .stat-pill.bump { animation: pop .32s var(--ease); }
 
   /* 内容区 */
-  .content {
-    flex: 1;
-    overflow-y: auto;
-    padding: 14px 18px 44px;
-  }
+  .content { flex: 1; overflow-y: auto; padding: 14px 18px 44px; }
 
-  /* 可折叠容器通用平滑动画 */
+  /* 折叠容器通用动画 */
   .collapsible {
     display: grid;
     grid-template-rows: 1fr;
     transition: grid-template-rows .24s var(--ease), opacity .2s var(--ease);
   }
   .collapsed > .collapsible,
-  .entity-group:not(.open) > .entity-body {
-    grid-template-rows: 0fr;
-    opacity: 0;
-  }
-  .collapsible-inner {
-    overflow: hidden;
-    min-height: 0;
-  }
+  .mid-zone.collapsed > .collapsible { grid-template-rows: 0fr; opacity: 0; }
+  .collapsible-inner { overflow: hidden; min-height: 0; }
 
   /* 文件块 */
   .file-block {
@@ -584,23 +466,26 @@
     transition: transform .2s var(--ease);
     flex-shrink: 0;
   }
-  .collapsed > .file-banner .tri,
-  .entity-group:not(.open) > .entity-head .tri {
-    transform: rotate(0deg);
-  }
   .file-block:not(.collapsed) > .file-banner .tri,
-  .entity-group.open > .entity-head .tri {
-    transform: rotate(90deg);
-  }
+  .mid-zone:not(.collapsed) > .mid-head .tri { transform: rotate(90deg); }
 
-  .file-banner .file-tag {
-    font-family: inherit;
+  .file-tag {
+    font-family: var(--mono);
     font-size: 10.5px;
+    font-weight: 750;
     padding: 2px 6px;
     border-radius: 4px;
     background: #1b3960;
     color: #b6dcff;
+    flex-shrink: 0;
   }
+  .file-tag.JSON { background: #17395c; color: #9bd3ff; }
+  .file-tag.TEXT, .file-tag.YAML, .file-tag.XML, .file-tag.CSV, .file-tag.MD, .file-tag.INI, .file-tag.TOML {
+    background: #1f3a2f; color: #9be3b4;
+  }
+  .file-tag.BINARY { background: #3b2c18; color: #f0c36d; }
+  .file-tag.PATCH { background: #32213f; color: #d2b3ff; }
+
   .file-banner .file-count {
     margin-left: auto;
     font-size: 11.5px;
@@ -608,39 +493,55 @@
     font-weight: 500;
   }
 
-  /* 条目分组（如 achievement/list 下的具体条目） */
-  .entity-group {
-    border-bottom: 1px solid #192330;
+  .file-subnote {
+    padding: 6px 14px;
+    font-size: 11.5px;
+    color: var(--muted);
+    background: #0e141d;
+    border-bottom: 1px solid #172130;
+    font-family: var(--mono);
   }
-  .entity-group:last-child { border-bottom: 0; }
 
-  .entity-head {
+  .zone-list { padding: 10px 12px; display: flex; flex-direction: column; gap: 10px; }
+
+  /* 分组视图：对象层 */
+  .mid-zone {
+    border: 1px solid #223247;
+    border-radius: 8px;
+    background: #0d141e;
+    overflow: hidden;
+  }
+  .mid-head {
     display: flex;
     align-items: center;
     gap: 9px;
-    padding: 9px 14px;
+    padding: 9px 12px;
+    background: #111c2b;
     cursor: pointer;
     user-select: none;
-    background: #0e141d;
     transition: background .16s var(--ease);
   }
-  .entity-head:hover { background: #131c28; }
+  .mid-head:hover { background: #16253a; }
+  .mid-head .tri { border-left-color: #8cb4df; }
 
-  .entity-name {
+  .mid-key {
+    font-family: var(--mono);
     font-size: 13px;
-    font-weight: 650;
+    font-weight: 700;
     color: #dce8f7;
   }
-  .entity-id {
+  .mid-preview {
     font-family: var(--mono);
-    font-size: 11px;
-    color: var(--dim);
+    font-size: 11.5px;
+    color: #7f99b8;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    max-width: 46%;
   }
-  .entity-badges {
-    margin-left: auto;
-    display: flex;
-    gap: 5px;
-  }
+  .mid-id { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .mid-badges { margin-left: auto; display: flex; gap: 5px; flex-shrink: 0; }
+
   .bubble {
     min-width: 20px;
     height: 20px;
@@ -658,7 +559,87 @@
   .bubble.del { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
   .bubble.mod { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
 
-  /* 变更项 */
+  .mid-body { padding: 10px 12px 12px; border-top: 1px solid #1a2738; }
+  .mid-children { display: flex; flex-direction: column; gap: 8px; }
+
+  /* 分组视图：字段层 */
+  .small-zone {
+    border: 1px solid #203044;
+    border-left-width: 4px;
+    border-radius: 7px;
+    background: #101923;
+    padding: 9px 12px;
+    transition: background .15s var(--ease);
+  }
+  .small-zone:hover { background: #131f2d; }
+  .small-zone.add { border-left-color: var(--green); }
+  .small-zone.del { border-left-color: var(--red); }
+  .small-zone.mod { border-left-color: var(--amber); }
+
+  .small-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .small-key {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #e2edfb;
+    word-break: break-all;
+  }
+  .small-inline-val {
+    margin-left: auto;
+    font-family: var(--mono);
+    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .val-old { color: #ffa198; text-decoration: line-through; }
+  .val-new { color: #7ee787; }
+  .val-arrow { color: var(--dim); }
+
+  .type-tag {
+    font-size: 10.5px;
+    font-weight: 750;
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .type-tag.add { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .type-tag.del { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+  .type-tag.mod { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+
+  .small-body { margin-top: 8px; }
+
+  /* 路径分组视图：按顶层路径 + 条目分组 */
+  .file-wrap { animation: slideUp .24s var(--ease) both; animation-delay: calc(min(var(--i, 0), 10) * 20ms); }
+  .entity-group { border-bottom: 1px solid #192330; }
+  .entity-group:last-child { border-bottom: 0; }
+
+  .entity-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    cursor: pointer;
+    user-select: none;
+    background: #0e141d;
+    transition: background .16s var(--ease);
+  }
+  .entity-head:hover { background: #131c28; }
+  .entity-head .tri { border-left-color: #8cb4df; }
+  .entity-group:not(.open) > .entity-head .tri { transform: rotate(0deg); }
+  .entity-group.open > .entity-head .tri { transform: rotate(90deg); }
+  .entity-group:not(.open) > .entity-body { grid-template-rows: 0fr; opacity: 0; }
+
+  .entity-name { font-size: 13px; font-weight: 650; color: #dce8f7; }
+  .entity-id { font-family: var(--mono); font-size: 11px; color: var(--dim); }
+  .entity-badges { margin-left: auto; display: flex; gap: 5px; }
+
   .change-item {
     padding: 12px 14px 14px 26px;
     border-top: 1px solid #16202d;
@@ -670,32 +651,8 @@
   .change-item.add { border-left-color: var(--green); }
   .change-item.del { border-left-color: var(--red); }
   .change-item.mod { border-left-color: var(--amber); }
-
-  .change-top {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-  }
-  .type-tag {
-    font-size: 11px;
-    font-weight: 750;
-    padding: 2px 7px;
-    border-radius: 4px;
-    flex-shrink: 0;
-  }
-  .type-tag.add { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
-  .type-tag.del { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
-  .type-tag.mod { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
-
-  .change-path {
-    font-family: var(--mono);
-    font-size: 12.5px;
-    font-weight: 650;
-    color: #e4eefb;
-    word-break: break-all;
-  }
+  .change-top { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-bottom: 8px; }
+  .change-path { font-family: var(--mono); font-size: 12.5px; font-weight: 650; color: #e4eefb; word-break: break-all; }
   .change-label {
     font-family: var(--mono);
     font-size: 11px;
@@ -706,16 +663,10 @@
     border-radius: 4px;
   }
 
-  .value-caption {
-    font-size: 11px;
-    color: var(--muted);
-    margin: 6px 0 4px;
-    font-family: var(--mono);
-  }
-
+  /* 值展示块 */
   .json-block {
     margin-top: 6px;
-    padding: 11px 13px;
+    padding: 10px 12px;
     border-radius: 6px;
     border: 1px solid;
     border-left-width: 4px;
@@ -726,31 +677,19 @@
     overflow-x: auto;
     tab-size: 2;
   }
-  .json-block.add {
-    background: var(--green-bg);
-    border-color: var(--green-line);
-    border-left-color: var(--green);
-    color: #c7f5d2;
+  .json-block.add { background: var(--green-bg); border-color: var(--green-line); border-left-color: var(--green); color: #c7f5d2; }
+  .json-block.del { background: var(--red-bg); border-color: var(--red-line); border-left-color: var(--red); color: #ffc9c4; }
+  .json-block.old { background: var(--red-bg); border-color: var(--red-line); border-left-color: var(--red); color: #ffc9c4; margin-bottom: 8px; }
+  .json-block.new { background: var(--green-bg); border-color: var(--green-line); border-left-color: var(--green); color: #c7f5d2; }
+  .json-block.binary {
+    background: #1c1810;
+    border-color: var(--amber-line);
+    border-left-color: var(--amber);
+    color: #e7c987;
+    font-style: italic;
   }
-  .json-block.del {
-    background: var(--red-bg);
-    border-color: var(--red-line);
-    border-left-color: var(--red);
-    color: #ffc9c4;
-  }
-  .json-block.old {
-    background: var(--red-bg);
-    border-color: var(--red-line);
-    border-left-color: var(--red);
-    color: #ffc9c4;
-    margin-bottom: 8px;
-  }
-  .json-block.new {
-    background: var(--green-bg);
-    border-color: var(--green-line);
-    border-left-color: var(--green);
-    color: #c7f5d2;
-  }
+
+  .value-caption { font-size: 11px; color: var(--muted); margin: 6px 0 4px; font-family: var(--mono); }
 
   /* 原始差异 */
   pre.raw-diff {
@@ -768,7 +707,7 @@
   .raw-diff .hunk { color: #79c0ff; }
   .raw-diff .ctx { color: #7c8796; }
 
-  /* 空态 / 骨架 */
+  /* 空态 / 骨架屏 */
   .empty {
     padding: 40px 18px;
     text-align: center;
@@ -813,12 +752,7 @@
     transition: transform .22s var(--ease);
   }
   .modal-mask.open .modal-card { transform: none; }
-  .modal-title {
-    font-size: 14.5px;
-    font-weight: 700;
-    color: #e6eef8;
-    margin-bottom: 12px;
-  }
+  .modal-title { font-size: 14.5px; font-weight: 700; color: #e6eef8; margin-bottom: 12px; }
   .modal-input {
     width: 100%;
     height: 36px;
@@ -832,13 +766,7 @@
     box-shadow: 0 0 0 2px rgba(88,166,255,.08);
   }
   .modal-input:focus { border-color: var(--blue); }
-  .modal-foot {
-    margin-top: 13px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
+  .modal-foot { margin-top: 13px; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .modal-hint { font-size: 12px; color: var(--muted); }
   .modal-save {
     height: 34px;
@@ -854,6 +782,7 @@
   .modal-save:hover { background: #1f4d82; }
   .modal-save:active { transform: scale(.96); }
 
+  /* 滚动条 */
   ::-webkit-scrollbar { width: 8px; height: 8px; }
   ::-webkit-scrollbar-track { background: transparent; }
   ::-webkit-scrollbar-thumb { background: #223044; border-radius: 6px; }
@@ -874,24 +803,11 @@
 </head>
 <body>
 
-<div class="repo-bar">
-  <div class="repo-brand">
-    <span class="dot"></span>
-    <span class="sub">配置变动</span>
-    HGfds29 / offlimits-config
-    <a href="https://github.com/HGfds29/offlimits-config" target="_blank" rel="noopener" style="font-size:11px;font-weight:400;">↗</a>
-  </div>
-  <div class="bar-spacer"></div>
-  <button class="bar-btn" id="compareToggle">版本对比</button>
-  <button class="bar-btn" id="tokenBtn">Token</button>
-  <button class="bar-btn" id="refreshBtn"><span class="rot">↻</span> 刷新</button>
-</div>
-
 <div class="compare-drawer" id="compareDrawer">
   <label>base</label>
-  <input id="baseInput" placeholder="旧 commit / 分支">
+  <select id="baseSelect"></select>
   <label>head</label>
-  <input id="headInput" placeholder="新 commit / 分支，默认最新">
+  <select id="headSelect"></select>
   <button class="primary-btn" id="compareGo">对比</button>
 </div>
 
@@ -922,7 +838,8 @@
         <div class="view-row">
           <span>视图</span>
           <div class="view-seg" id="viewSeg">
-            <button data-view="group" class="active">分组</button>
+            <button data-view="group">分组</button>
+            <button data-view="path" class="active">路径</button>
             <button data-view="raw">原始差异</button>
           </div>
         </div>
@@ -935,11 +852,9 @@
 
     <div class="toolbar">
       <div class="search-wrap">
-        <input id="searchInput" placeholder="搜索文件名、字段路径、对象名称或数值">
+        <input id="searchInput" placeholder="搜索文件名、schema_version、对象键、路径或数值">
       </div>
-
       <button class="mini-btn" id="collapseAllBtn">全部收起</button>
-
       <div class="dropdown" id="fileDropdown">
         <button class="dd-trigger" id="ddTrigger">
           <span id="ddLabel">全部文件</span>
@@ -947,12 +862,14 @@
         </button>
         <div class="dd-menu" id="ddMenu"></div>
       </div>
-
       <div class="stats">
         <span class="stat-pill add" id="pillAdd">+ 新增 0</span>
         <span class="stat-pill del" id="pillDel">- 移除 0</span>
         <span class="stat-pill mod" id="pillMod">~ 修改 0</span>
       </div>
+      <button class="mini-btn" id="compareToggle">版本对比</button>
+      <button class="mini-btn" id="tokenBtn">Token</button>
+      <button class="mini-btn" id="refreshBtn"><span class="rot">↻</span> 刷新</button>
     </div>
 
     <div class="content" id="content">
@@ -981,14 +898,14 @@
 
   let token = localStorage.getItem('gh_offlimits_token') || '';
   const apiCache = new Map();
-  const rawCache = new Map();
+  const contentCache = new Map();
 
   const state = {
     commits: [],
     selectedCommit: null,
     compareMode: false,
     files: [],
-    view: 'group',
+    view: 'path',
     fileFilter: '__ALL__',
     search: '',
     allCollapsed: false,
@@ -1024,6 +941,19 @@
     }
   }
 
+  function truncateText(text, maxLines = 180, maxChars = 20000) {
+    if (text === undefined || text === null) return { text: '', truncated: false };
+    let str = String(text);
+    if (str.length > maxChars) {
+      return { text: str.slice(0, maxChars) + '\n...（内容过长，已截断）', truncated: true };
+    }
+    const lines = str.split('\n');
+    if (lines.length > maxLines) {
+      return { text: lines.slice(0, maxLines).join('\n') + `\n...（共 ${lines.length} 行，仅展示前 ${maxLines} 行）`, truncated: true };
+    }
+    return { text: str, truncated: false };
+  }
+
   async function api(path) {
     if (apiCache.has(path)) return apiCache.get(path);
     const headers = { Accept: 'application/vnd.github+json' };
@@ -1041,29 +971,46 @@
     return data;
   }
 
-  async function fetchJsonAtRef(path, ref) {
-    const key = `${path}@${ref}`;
-    if (rawCache.has(key)) return rawCache.get(key);
+  function isBinaryBytes(buf) {
+    const len = Math.min(buf.length, 8000);
+    let zeroCount = 0;
+    for (let i = 0; i < len; i++) if (buf[i] === 0) zeroCount++;
+    return zeroCount > 3;
+  }
 
-    async function tryParse(text) {
-      const t = text.replace(/^\uFEFF/, '').trim();
-      try {
-        return JSON.parse(t);
-      } catch (_) {
-        const cleaned = t
-          .replace(/\/\/[^\n]*/g, '')
-          .replace(/,\s*([}\]])/g, '$1');
-        return JSON.parse(cleaned);
+  async function fetchContentAtRef(path, ref, isJsonFile) {
+    const key = `${path}@${ref}`;
+    if (contentCache.has(key)) return contentCache.get(key);
+
+    const MAX_BYTES = isJsonFile ? 8 * 1024 * 1024 : 2 * 1024 * 1024;
+
+    async function decodeResponse(res) {
+      const buf = await res.arrayBuffer();
+      if (buf.byteLength > MAX_BYTES) {
+        return { exists: true, tooLarge: true, bytes: buf.byteLength, isBinary: false, text: null };
       }
+      const bytes = new Uint8Array(buf);
+      if (isBinaryBytes(bytes)) {
+        return { exists: true, tooLarge: false, bytes: buf.byteLength, isBinary: true, text: null };
+      }
+      const text = new TextDecoder('utf-8', { fatal: false }).decode(bytes).replace(/^\uFEFF/, '');
+      return { exists: true, tooLarge: false, bytes: buf.byteLength, isBinary: false, text };
     }
 
     try {
-      const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${encodeURIComponent(ref)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+      const refSeg = ref.split('/').map(encodeURIComponent).join('/');
+      const pathSeg = path.split('/').map(encodeURIComponent).join('/');
+      const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${refSeg}/${pathSeg}`;
       const res = await fetch(rawUrl, { cache: 'no-store' });
       if (res.ok) {
-        const parsed = await tryParse(await res.text());
-        rawCache.set(key, parsed);
-        return parsed;
+        const out = await decodeResponse(res);
+        contentCache.set(key, out);
+        return out;
+      }
+      if (res.status === 404) {
+        const out = { exists: false, tooLarge: false, isBinary: false, text: null };
+        contentCache.set(key, out);
+        return out;
       }
     } catch (_) {}
 
@@ -1073,23 +1020,71 @@
       const encoded = path.split('/').map(encodeURIComponent).join('/');
       const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encoded}?ref=${encodeURIComponent(ref)}`, { headers });
       if (res.ok) {
-        const parsed = await tryParse(await res.text());
-        rawCache.set(key, parsed);
-        return parsed;
+        const out = await decodeResponse(res);
+        contentCache.set(key, out);
+        return out;
+      }
+      if (res.status === 404) {
+        const out = { exists: false, tooLarge: false, isBinary: false, text: null };
+        contentCache.set(key, out);
+        return out;
       }
     } catch (_) {}
 
-    rawCache.set(key, null);
-    return null;
+    const out = { exists: false, tooLarge: false, isBinary: false, text: null, error: true };
+    contentCache.set(key, out);
+    return out;
   }
 
-  function isPlainObject(v) {
-    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  const BINARY_EXT = new Set([
+    'png','jpg','jpeg','gif','webp','ico','bmp','tif','tiff','psd',
+    'pdf','zip','gz','tar','rar','7z','bz2','xz',
+    'mp3','wav','ogg','flac','mp4','webm','mov','avi','mkv',
+    'woff','woff2','ttf','otf','eot',
+    'exe','dll','so','dylib','bin','dat','class','jar','wasm'
+  ]);
+
+  const TEXT_LABEL = {
+    yaml: 'YAML', yml: 'YAML', xml: 'XML', csv: 'CSV', tsv: 'CSV',
+    md: 'MD', markdown: 'MD', txt: 'TEXT', ini: 'INI', cfg: 'CFG', conf: 'CONF',
+    properties: 'CONF', toml: 'TOML', env: 'ENV',
+    js: 'JS', mjs: 'JS', cjs: 'JS', ts: 'TS', jsx: 'JSX', tsx: 'TSX',
+    css: 'CSS', scss: 'SCSS', less: 'LESS', html: 'HTML', htm: 'HTML', vue: 'VUE',
+    py: 'PY', rb: 'RB', php: 'PHP', java: 'JAVA',
+    c: 'C', cpp: 'CPP', h: 'H', hpp: 'HPP', cs: 'CS',
+    go: 'GO', rs: 'RS', sh: 'SH', bash: 'SH', zsh: 'SH',
+    bat: 'BAT', ps1: 'PS1', sql: 'SQL', log: 'LOG'
+  };
+
+  function detectFileKind(filename) {
+    const lower = filename.toLowerCase();
+    const base = lower.split('/').pop() || '';
+    const dot = base.lastIndexOf('.');
+    const ext = dot >= 0 ? base.slice(dot + 1) : '';
+    if (ext === 'json') return { kind: 'json', ext, label: 'JSON' };
+    if (BINARY_EXT.has(ext)) return { kind: 'binary', ext, label: 'BINARY' };
+    if (TEXT_LABEL[ext]) return { kind: 'text', ext, label: TEXT_LABEL[ext] };
+    return { kind: 'text', ext, label: ext ? ext.toUpperCase() : 'TEXT' };
   }
 
-  function deepEqual(a, b) {
-    return JSON.stringify(a) === JSON.stringify(b);
+  function safeParseJson(text) {
+    if (text === null || text === undefined) return { ok: false };
+    const t = String(text).replace(/^\uFEFF/, '').trim();
+    if (!t) return { ok: false };
+    try {
+      return { ok: true, value: JSON.parse(t) };
+    } catch (_) {
+      try {
+        const cleaned = t.replace(/\/\/[^\n]*/g, '').replace(/,\s*([}\]])/g, '$1');
+        return { ok: true, value: JSON.parse(cleaned) };
+      } catch (_) {
+        return { ok: false };
+      }
+    }
   }
+
+  function isPlainObject(v) { return v !== null && typeof v === 'object' && !Array.isArray(v); }
+  function deepEqual(a, b) { return JSON.stringify(a) === JSON.stringify(b); }
 
   function extractItemMeta(obj) {
     if (!isPlainObject(obj)) return { name: '', id: '' };
@@ -1117,161 +1112,428 @@
     return `json:${JSON.stringify(obj)}`;
   }
 
-  function diffValue(oldVal, newVal, path, out) {
-    if (deepEqual(oldVal, newVal)) return;
+  function makeNode(type, path, key, oldVal, newVal, meta, children, isContainer, depth) {
+    return {
+      type, path, key: key || '', oldVal, newVal,
+      meta: meta || { name: '', id: '' },
+      children: children || [],
+      isContainer: !!isContainer,
+      depth: depth || 0
+    };
+  }
+
+  function buildDiffTree(oldVal, newVal, path = '', key = '', depth = 0) {
+    if (deepEqual(oldVal, newVal)) return null;
+    const meta = extractItemMeta(newVal ?? oldVal);
 
     if (oldVal === undefined) {
-      const meta = extractItemMeta(newVal);
-      out.push({ type: 'add', path, newVal, meta, label: meta.name || meta.id || '' });
-      return;
+      if (isPlainObject(newVal)) {
+        const children = [];
+        for (const k of Object.keys(newVal)) {
+          const c = buildDiffTree(undefined, newVal[k], path ? `${path}.${k}` : k, k, depth + 1);
+          if (c) children.push(c);
+        }
+        return makeNode('add', path, key, undefined, newVal, meta, children, true, depth);
+      }
+      if (Array.isArray(newVal)) {
+        const children = [];
+        newVal.forEach((item, idx) => {
+          const label = getItemLabel(item, idx);
+          const c = buildDiffTree(undefined, item, `${path}[${label}]`, label, depth + 1);
+          if (c) children.push(c);
+        });
+        return makeNode('add', path, key, undefined, newVal, meta, children, true, depth);
+      }
+      return makeNode('add', path, key, undefined, newVal, meta, [], false, depth);
     }
+
     if (newVal === undefined) {
-      const meta = extractItemMeta(oldVal);
-      out.push({ type: 'del', path, oldVal, meta, label: meta.name || meta.id || '' });
-      return;
+      if (isPlainObject(oldVal)) {
+        const children = [];
+        for (const k of Object.keys(oldVal)) {
+          const c = buildDiffTree(oldVal[k], undefined, path ? `${path}.${k}` : k, k, depth + 1);
+          if (c) children.push(c);
+        }
+        return makeNode('del', path, key, oldVal, undefined, meta, children, true, depth);
+      }
+      if (Array.isArray(oldVal)) {
+        const children = [];
+        oldVal.forEach((item, idx) => {
+          const label = getItemLabel(item, idx);
+          const c = buildDiffTree(item, undefined, `${path}[${label}]`, label, depth + 1);
+          if (c) children.push(c);
+        });
+        return makeNode('del', path, key, oldVal, undefined, meta, children, true, depth);
+      }
+      return makeNode('del', path, key, oldVal, undefined, meta, [], false, depth);
     }
 
     if (isPlainObject(oldVal) && isPlainObject(newVal)) {
-      const oldKeys = Object.keys(oldVal);
-      const newKeys = Object.keys(newVal);
-      const keySet = new Set([...oldKeys, ...newKeys]);
-      for (const k of keySet) {
-        const subPath = path ? `${path}.${k}` : k;
-        if (!(k in oldVal)) {
-          const meta = extractItemMeta(newVal[k]);
-          out.push({ type: 'add', path: subPath, newVal: newVal[k], meta, label: meta.name || meta.id || '' });
-        } else if (!(k in newVal)) {
-          const meta = extractItemMeta(oldVal[k]);
-          out.push({ type: 'del', path: subPath, oldVal: oldVal[k], meta, label: meta.name || meta.id || '' });
-        } else {
-          diffValue(oldVal[k], newVal[k], subPath, out);
-        }
+      const keys = new Set([...Object.keys(oldVal), ...Object.keys(newVal)]);
+      const children = [];
+      for (const k of keys) {
+        const c = buildDiffTree(oldVal[k], newVal[k], path ? `${path}.${k}` : k, k, depth + 1);
+        if (c) children.push(c);
       }
-      return;
+      if (!children.length) return null;
+      return makeNode('mod', path, key, oldVal, newVal, meta, children, true, depth);
     }
 
     if (Array.isArray(oldVal) && Array.isArray(newVal)) {
       const allPrimitive = oldVal.every(v => !v || typeof v !== 'object') &&
                            newVal.every(v => !v || typeof v !== 'object');
       if (allPrimitive) {
-        out.push({ type: 'mod', path, oldVal, newVal, meta: { name: '', id: '' }, label: '' });
-        return;
+        return makeNode('mod', path, key, oldVal, newVal, meta, [], false, depth);
       }
 
       const oldMap = new Map();
-      oldVal.forEach((item, idx) => {
-        oldMap.set(stableItemKey(item, idx), { item, idx, used: false });
-      });
+      oldVal.forEach((item, idx) => oldMap.set(stableItemKey(item, idx), { item, idx, used: false }));
+      const children = [];
 
       newVal.forEach((item, idx) => {
-        const key = stableItemKey(item, idx);
+        const sk = stableItemKey(item, idx);
         const label = getItemLabel(item, idx);
-        const meta = extractItemMeta(item);
         const itemPath = `${path}[${label}]`;
-        const prev = oldMap.get(key);
+        const prev = oldMap.get(sk);
         if (prev) {
           prev.used = true;
           if (!deepEqual(prev.item, item)) {
-            if (isPlainObject(prev.item) && isPlainObject(item)) {
-              // 递归比较同一数组条目内部字段，避免整块替换看不清
-              diffValue(prev.item, item, itemPath, out);
-            } else {
-              out.push({ type: 'mod', path: itemPath, oldVal: prev.item, newVal: item, meta, label });
+            const c = buildDiffTree(prev.item, item, itemPath, label, depth + 1);
+            if (c) {
+              c.isContainer = true;
+              c.meta = extractItemMeta(item) || c.meta;
+              children.push(c);
             }
           }
         } else {
-          out.push({ type: 'add', path: itemPath, newVal: item, meta, label });
+          const c = buildDiffTree(undefined, item, itemPath, label, depth + 1);
+          if (c) {
+            c.isContainer = true;
+            children.push(c);
+          }
         }
       });
 
       oldVal.forEach((item, idx) => {
-        const key = stableItemKey(item, idx);
-        const prev = oldMap.get(key);
+        const sk = stableItemKey(item, idx);
+        const prev = oldMap.get(sk);
         if (prev && prev.used) return;
         const label = getItemLabel(item, idx);
-        const meta = extractItemMeta(item);
-        out.push({ type: 'del', path: `${path}[${label}]`, oldVal: item, meta, label });
+        const c = buildDiffTree(item, undefined, `${path}[${label}]`, label, depth + 1);
+        if (c) {
+          c.isContainer = true;
+          children.push(c);
+        }
       });
-      return;
+
+      if (!children.length) return null;
+      return makeNode('mod', path, key, oldVal, newVal, meta, children, true, depth);
     }
 
-    out.push({ type: 'mod', path, oldVal, newVal, meta: { name: '', id: '' }, label: '' });
+    return makeNode('mod', path, key, oldVal, newVal, meta, [], false, depth);
   }
 
-  function diffJsonObjects(oldObj, newObj) {
-    const out = [];
-    diffValue(oldObj ?? {}, newObj ?? {}, '', out);
-    return out.filter(c => {
-      const p = (c.path || '').trim();
-      if (!p) return false;
-      // 过滤孤立花括号/方括号解析产物
-      if (/^[{}\[\],\s]+$/.test(p)) return false;
-      return true;
-    });
+  function compressTree(node, isTopLevel = true) {
+    if (!node) return null;
+    if (node.children && node.children.length) {
+      node.children = node.children.map(c => compressTree(c, false)).filter(Boolean);
+    }
+    if (isTopLevel) return node;
+
+    const hasMeta = !!(node.meta?.name || node.meta?.id);
+    const isNamedItem = hasMeta || node.path.includes('[');
+    if (!isNamedItem && node.isContainer && node.children.length === 1) {
+      const only = node.children[0];
+      if (!only.isContainer && only.type !== 'add' && only.type !== 'del') {
+        return {
+          ...only,
+          path: node.path ? `${node.path}.${only.path}` : only.path,
+          key: only.key || node.key
+        };
+      }
+    }
+    return node;
   }
 
-  // 非 JSON 或解析失败时的补丁块合并，避免把单独 { 当成删除
-  function parsePatchBlocks(f) {
-    const lines = (f.patch || '').split('\n');
-    const blocks = [];
-    let curType = null, curLines = [], curStart = 0;
+  function buildZones(oldObj, newObj) {
+    if (isPlainObject(oldObj) && isPlainObject(newObj)) {
+      const zones = [];
+      const keys = new Set([...Object.keys(oldObj), ...Object.keys(newObj)]);
+      for (const k of keys) {
+        const node = buildDiffTree(oldObj[k], newObj[k], k, k, 0);
+        if (node) zones.push(compressTree(node, true));
+      }
+      return zones;
+    }
+    const root = buildDiffTree(oldObj ?? {}, newObj ?? {}, '', '', 0);
+    if (!root) return [];
+    if (root.isContainer && root.children.length) {
+      return root.children.map(c => compressTree(c, true));
+    }
+    return [compressTree(root, true)];
+  }
 
-    function flush() {
-      if (!curType || !curLines.length) return;
-      const raw = curLines.join('\n').trim();
-      if (raw && !/^[{}\[\],;\s]*$/.test(raw)) {
-        blocks.push({
-          type: curType,
-          path: `${f.filename} (第 ${curStart} 行附近)`,
-          oldVal: curType === 'del' ? raw : undefined,
-          newVal: curType === 'add' ? raw : undefined,
-          meta: { name: '', id: '' },
-          label: ''
+  function collectLeafStats(node, stats = { add: 0, del: 0, mod: 0 }) {
+    if (!node) return stats;
+    if (node.children && node.children.length) {
+      node.children.forEach(c => collectLeafStats(c, stats));
+    } else {
+      if (node.type === 'add') stats.add++;
+      else if (node.type === 'del') stats.del++;
+      else if (node.type === 'mod') stats.mod++;
+    }
+    return stats;
+  }
+
+  function normalizeLines(text) {
+    const norm = String(text ?? '').replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+    const lines = norm.split('\n');
+    if (lines.length > 1 && lines[lines.length - 1] === '') lines.pop();
+    return lines;
+  }
+
+  function computeLineDiffZones(oldText, newText) {
+    const a = normalizeLines(oldText);
+    const b = normalizeLines(newText);
+    if (a.length === b.length && a.every((v, i) => v === b[i])) return [];
+
+    let pre = 0;
+    while (pre < a.length && pre < b.length && a[pre] === b[pre]) pre++;
+    let suf = 0;
+    while (suf < a.length - pre && suf < b.length - pre &&
+           a[a.length - 1 - suf] === b[b.length - 1 - suf]) suf++;
+
+    const aMid = a.slice(pre, a.length - suf);
+    const bMid = b.slice(pre, b.length - suf);
+    const zones = [];
+    const range = (s, e) => s === e ? `第 ${s} 行` : `第 ${s}-${e} 行`;
+
+    if (aMid.length * bMid.length > 900000) {
+      if (aMid.length && bMid.length) {
+        zones.push({
+          type: 'mod', isContainer: true, key: '文本块变更',
+          path: `${range(pre + 1, pre + aMid.length)} → ${range(pre + 1, pre + bMid.length)}`,
+          oldVal: aMid.join('\n'), newVal: bMid.join('\n'), meta: {}, children: []
+        });
+      } else if (bMid.length) {
+        zones.push({ type: 'add', isContainer: false, key: '新增行', path: range(pre + 1, pre + bMid.length), newVal: bMid.join('\n'), meta: {}, children: [] });
+      } else if (aMid.length) {
+        zones.push({ type: 'del', isContainer: false, key: '移除行', path: range(pre + 1, pre + aMid.length), oldVal: aMid.join('\n'), meta: {}, children: [] });
+      }
+      return zones;
+    }
+
+    const n = aMid.length, m = bMid.length;
+    const dp = Array.from({ length: n + 1 }, () => new Int32Array(m + 1));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = m - 1; j >= 0; j--) {
+        dp[i][j] = aMid[i] === bMid[j] ? dp[i + 1][j + 1] + 1 : Math.max(dp[i + 1][j], dp[i][j + 1]);
+      }
+    }
+
+    const ops = [];
+    let i = 0, j = 0;
+    while (i < n && j < m) {
+      if (aMid[i] === bMid[j]) { ops.push({ op: 'eq' }); i++; j++; }
+      else if (dp[i + 1][j] >= dp[i][j + 1]) { ops.push({ op: 'del', line: pre + i + 1, text: aMid[i] }); i++; }
+      else { ops.push({ op: 'add', line: pre + j + 1, text: bMid[j] }); j++; }
+    }
+    while (i < n) { ops.push({ op: 'del', line: pre + i + 1, text: aMid[i] }); i++; }
+    while (j < m) { ops.push({ op: 'add', line: pre + j + 1, text: bMid[j] }); j++; }
+
+    let k = 0;
+    while (k < ops.length) {
+      if (ops[k].op === 'eq') { k++; continue; }
+      const dels = [], adds = [];
+      let oldStart = null, oldEnd = null, newStart = null, newEnd = null;
+      while (k < ops.length && ops[k].op !== 'eq') {
+        const o = ops[k];
+        if (o.op === 'del') {
+          dels.push(o.text);
+          if (oldStart === null) oldStart = o.line;
+          oldEnd = o.line;
+        } else {
+          adds.push(o.text);
+          if (newStart === null) newStart = o.line;
+          newEnd = o.line;
+        }
+        k++;
+      }
+
+      const isJsonBlock = arr => {
+        const s = arr.join('\n').trim();
+        return (s.startsWith('{') && s.endsWith('}')) || (s.startsWith('[') && s.endsWith(']'));
+      };
+      const multiLine = arr => arr.length > 1 || arr.join('').length > 120 || isJsonBlock(arr);
+
+      if (dels.length && adds.length) {
+        zones.push({
+          type: 'mod',
+          isContainer: multiLine(dels) || multiLine(adds),
+          key: `第 ${oldStart ?? newStart} 行修改`,
+          path: `${range(oldStart ?? newStart, oldEnd ?? oldStart)} → ${range(newStart ?? oldStart, newEnd ?? newStart)}`,
+          oldVal: dels.join('\n'),
+          newVal: adds.join('\n'),
+          meta: {},
+          children: []
+        });
+      } else if (adds.length) {
+        zones.push({
+          type: 'add',
+          isContainer: multiLine(adds),
+          key: `第 ${newStart} 行新增`,
+          path: range(newStart, newEnd),
+          newVal: adds.join('\n'),
+          meta: {},
+          children: []
+        });
+      } else if (dels.length) {
+        zones.push({
+          type: 'del',
+          isContainer: multiLine(dels),
+          key: `第 ${oldStart} 行移除`,
+          path: range(oldStart, oldEnd),
+          oldVal: dels.join('\n'),
+          meta: {},
+          children: []
         });
       }
-      curType = null;
-      curLines = [];
+      if (zones.length >= 120) break;
+    }
+    return zones;
+  }
+
+  function parsePatchToZones(f) {
+    const lines = (f.patch || '').split('\n');
+    const zones = [];
+    let currentMid = null;
+    let braceDepth = 0;
+    let hunkLine = 1;
+
+    function finishMid() {
+      if (currentMid) {
+        currentMid.newVal = currentMid._lines.join('\n').trim();
+        delete currentMid._lines;
+        if (currentMid.newVal && !/^[{}\[\],;\s]*$/.test(currentMid.newVal)) {
+          zones.push(currentMid);
+        }
+        currentMid = null;
+        braceDepth = 0;
+      }
     }
 
-    let lineNo = 0;
-    for (const line of lines) {
-      if (line.startsWith('@@')) {
-        const m = line.match(/\+(\d+)/);
-        lineNo = m ? Number(m[1]) : lineNo + 1;
-        flush();
+    for (const raw of lines) {
+      if (raw.startsWith('@@')) {
+        finishMid();
+        const m = raw.match(/\+(\d+)/);
+        hunkLine = m ? Number(m[1]) : 1;
         continue;
       }
-      if (line.startsWith('+') && !line.startsWith('+++')) {
-        const content = line.slice(1);
-        if (curType !== 'add') flush();
-        if (!curType) curStart = lineNo;
-        curType = 'add';
-        curLines.push(content);
-        lineNo++;
-      } else if (line.startsWith('-') && !line.startsWith('---')) {
-        const content = line.slice(1);
-        if (curType !== 'del') flush();
-        if (!curType) curStart = lineNo;
-        curType = 'del';
-        curLines.push(content);
-      } else {
-        flush();
-        if (!line.startsWith('\\')) lineNo++;
-      }
-    }
-    flush();
+      if (raw.startsWith('+++') || raw.startsWith('---') || raw.startsWith('\\')) continue;
 
-    if (!blocks.length) {
-      blocks.push({
-        type: f.status === 'removed' ? 'del' : 'add',
-        path: f.filename,
-        oldVal: f.status === 'removed' ? '文件已删除' : undefined,
-        newVal: f.status !== 'removed' ? '文件新增或内容变化' : undefined,
-        meta: { name: '', id: '' },
-        label: ''
-      });
+      const sign = raw[0];
+      if (sign !== '+' && sign !== '-') {
+        finishMid();
+        hunkLine++;
+        continue;
+      }
+
+      const type = sign === '+' ? 'add' : 'del';
+      const content = raw.slice(1);
+      const trimmed = content.trim();
+
+      const objStart = trimmed.match(/^"([^"]+)"\s*:\s*\{/);
+      if (objStart) {
+        finishMid();
+        currentMid = {
+          type: type === 'add' ? 'add' : 'mod',
+          isContainer: true,
+          key: objStart[1],
+          path: objStart[1],
+          oldVal: undefined,
+          newVal: '',
+          _lines: [content],
+          meta: {},
+          children: []
+        };
+        braceDepth = 1;
+        continue;
+      }
+
+      const scalarMatch = trimmed.match(/^"([^"]+)"\s*:\s*(.+?)(,)?$/);
+      if (!currentMid && scalarMatch) {
+        const key = scalarMatch[1];
+        const valStr = scalarMatch[2].trim();
+        const parsedVal = (() => {
+          try { return JSON.parse(valStr); } catch (_) { return valStr; }
+        })();
+        zones.push({
+          type,
+          isContainer: false,
+          key,
+          path: key,
+          oldVal: type === 'del' ? parsedVal : undefined,
+          newVal: type === 'add' ? parsedVal : undefined,
+          meta: {},
+          children: []
+        });
+        continue;
+      }
+
+      if (currentMid) {
+        currentMid._lines.push(content);
+        for (const ch of content) {
+          if (ch === '{' || ch === '[') braceDepth++;
+          if (ch === '}' || ch === ']') braceDepth--;
+        }
+        if (braceDepth <= 0) finishMid();
+      } else {
+        const isBlock = trimmed.length > 100 || trimmed.startsWith('{') || trimmed.startsWith('[');
+        zones.push({
+          type,
+          isContainer: isBlock,
+          key: `第 ${hunkLine} 行`,
+          path: `第 ${hunkLine} 行附近`,
+          oldVal: type === 'del' ? content : undefined,
+          newVal: type === 'add' ? content : undefined,
+          meta: {},
+          children: []
+        });
+      }
+      hunkLine++;
     }
-    return blocks;
+    finishMid();
+
+    const filtered = zones.filter(z => {
+      const text = (z.newVal || z.oldVal || '').trim();
+      return text && !/^[{}\[\],;\s]*$/.test(text);
+    });
+
+    if (filtered.length) return filtered;
+    return [{
+      type: f.status === 'removed' ? 'del' : f.status === 'added' ? 'add' : 'mod',
+      isContainer: false,
+      key: f.filename,
+      path: f.filename,
+      oldVal: f.status !== 'added' ? '文件旧内容（无可用文本差异）' : undefined,
+      newVal: f.status !== 'removed' ? '文件新内容（无可用文本差异）' : undefined,
+      meta: {},
+      children: []
+    }];
+  }
+
+  function buildBinaryZones(f) {
+    return [{
+      type: f.status === 'removed' ? 'del' : f.status === 'added' ? 'add' : 'mod',
+      isContainer: false,
+      key: f.filename,
+      path: f.filename,
+      oldVal: f.status !== 'added' ? `二进制旧版本 (+${f.additions ?? 0} / -${f.deletions ?? 0})` : undefined,
+      newVal: f.status !== 'removed' ? `二进制新版本 (+${f.additions ?? 0} / -${f.deletions ?? 0})` : undefined,
+      binary: true,
+      meta: {},
+      children: []
+    }];
   }
 
   async function buildFilesDiff(rawFiles, oldRef, newRef) {
@@ -1282,43 +1544,166 @@
       additions: f.additions ?? 0,
       deletions: f.deletions ?? 0,
       patch: f.patch || '',
-      changes: null
+      zones: [],
+      format: 'json',
+      formatLabel: 'JSON',
+      note: ''
     }));
 
     await Promise.all(files.map(async f => {
-      if (f.filename.toLowerCase().endsWith('.json') && (f.additions + f.deletions) < 6000) {
-        try {
-          let oldObj = null, newObj = null;
-          if (f.status !== 'added' && oldRef) {
-            oldObj = await fetchJsonAtRef(f.previousFilename || f.filename, oldRef);
-          }
-          if (f.status !== 'removed' && newRef) {
-            newObj = await fetchJsonAtRef(f.filename, newRef);
-          }
-          if (oldObj !== null || newObj !== null) {
-            f.changes = diffJsonObjects(oldObj, newObj);
-          }
-        } catch (_) {}
+      const kind = detectFileKind(f.filename);
+
+      if (kind.kind === 'binary') {
+        f.format = 'binary';
+        f.formatLabel = 'BINARY';
+        f.note = '二进制文件：跳过字段与文本解析，仅显示状态摘要';
+        f.zones = buildBinaryZones(f);
+        return;
       }
-      if (!f.changes) {
-        f.changes = parsePatchBlocks(f);
+
+      let oldRes = null, newRes = null;
+      try {
+        if (f.status !== 'added' && oldRef) {
+          oldRes = await fetchContentAtRef(f.previousFilename || f.filename, oldRef, kind.kind === 'json');
+        }
+        if (f.status !== 'removed' && newRef) {
+          newRes = await fetchContentAtRef(f.filename, newRef, kind.kind === 'json');
+        }
+      } catch (_) {}
+
+      if (oldRes?.isBinary || newRes?.isBinary) {
+        f.format = 'binary';
+        f.formatLabel = 'BINARY';
+        f.note = '检测到二进制内容：跳过文本解析';
+        f.zones = buildBinaryZones(f);
+        return;
       }
+
+      if (oldRes?.tooLarge || newRes?.tooLarge) {
+        f.format = 'patch';
+        f.formatLabel = 'PATCH';
+        f.note = '文件体积过大，已按 GitHub 补丁还原区域';
+        f.zones = parsePatchToZones(f);
+        return;
+      }
+
+      const hasOldText = oldRes && oldRes.exists && typeof oldRes.text === 'string';
+      const hasNewText = newRes && newRes.exists && typeof newRes.text === 'string';
+
+      if (kind.kind === 'json') {
+        let jsonOk = true;
+        let oldObj = null, newObj = null;
+
+        if (f.status !== 'added') {
+          if (hasOldText) {
+            const parsed = safeParseJson(oldRes.text);
+            if (parsed.ok) oldObj = parsed.value;
+            else jsonOk = false;
+          } else jsonOk = false;
+        }
+        if (f.status !== 'removed') {
+          if (hasNewText) {
+            const parsed = safeParseJson(newRes.text);
+            if (parsed.ok) newObj = parsed.value;
+            else jsonOk = false;
+          } else jsonOk = false;
+        }
+
+        if (jsonOk && (oldObj !== null || newObj !== null)) {
+          f.format = 'json';
+          f.formatLabel = 'JSON';
+          f.zones = buildZones(oldObj ?? {}, newObj ?? {});
+          if (!f.zones.length && f.patch) {
+            f.zones = parsePatchToZones(f);
+            f.format = 'patch';
+            f.formatLabel = 'PATCH';
+            f.note = 'JSON 结构未发现差异，已按补丁还原';
+          }
+          return;
+        }
+
+        if (hasOldText || hasNewText) {
+          f.format = 'text';
+          f.formatLabel = 'TEXT';
+          f.note = 'JSON 解析失败，已回退文本行级对比';
+          f.zones = computeLineDiffZones(hasOldText ? oldRes.text : '', hasNewText ? newRes.text : '');
+          if (!f.zones.length) {
+            f.zones = parsePatchToZones(f);
+            f.format = 'patch';
+            f.formatLabel = 'PATCH';
+          }
+          return;
+        }
+
+        f.format = 'patch';
+        f.formatLabel = 'PATCH';
+        f.note = '未能拉取完整 JSON，已按补丁还原区域';
+        f.zones = parsePatchToZones(f);
+        return;
+      }
+
+      if (hasOldText || hasNewText) {
+        f.format = 'text';
+        f.formatLabel = kind.label || 'TEXT';
+        f.note = '非 JSON 文本文件：按行级 LCS 对比';
+        f.zones = computeLineDiffZones(hasOldText ? oldRes.text : '', hasNewText ? newRes.text : '');
+        if (!f.zones.length && f.patch) {
+          f.zones = parsePatchToZones(f);
+          f.format = 'patch';
+          f.formatLabel = 'PATCH';
+        }
+        return;
+      }
+
+      f.format = 'patch';
+      f.formatLabel = 'PATCH';
+      f.note = '未能拉取文本原文，已按补丁还原区域';
+      f.zones = parsePatchToZones(f);
     }));
 
     return files;
   }
 
+  function countFileStats(file) {
+    const stats = { add: 0, del: 0, mod: 0 };
+    const walk = node => {
+      if (!node) return;
+      if (node.children && node.children.length) {
+        node.children.forEach(walk);
+      } else {
+        if (node.type === 'add') stats.add++;
+        else if (node.type === 'del') stats.del++;
+        else if (node.type === 'mod') stats.mod++;
+      }
+    };
+    (file.zones || []).forEach(walk);
+    return stats;
+  }
+
   function extractVersion(commit, files) {
     const msg = commit?.commit?.message?.split('\n')[0] || '';
     const verFile = files.find(f => /version\.json$/i.test(f.filename));
-    if (verFile && verFile.changes && verFile.changes.length) {
-      const c = verFile.changes[0];
-      const val = c.newVal ?? c.oldVal;
-      if (typeof val === 'string' && val.length < 32) return `版本 ${val}`;
-      if (typeof val === 'number') return `版本 ${val}`;
+    if (verFile && verFile.zones?.length) {
+      const first = verFile.zones.find(z => /schema_version|version/i.test(z.key) && (z.newVal !== undefined || z.oldVal !== undefined));
+      if (first) {
+        const v = first.newVal ?? first.oldVal;
+        if (v !== undefined && typeof v !== 'object' && String(v).length < 32) return `版本 ${v}`;
+      }
     }
     if (msg) return msg;
     return `版本 ${commit.sha.slice(0, 7)}`;
+  }
+
+  function nodeToSearchText(node) {
+    if (!node) return '';
+    const parts = [
+      node.key, node.path,
+      node.meta?.name, node.meta?.id,
+      node.oldVal !== undefined ? prettyJson(node.oldVal) : '',
+      node.newVal !== undefined ? prettyJson(node.newVal) : ''
+    ];
+    (node.children || []).forEach(c => parts.push(nodeToSearchText(c)));
+    return parts.join('\n');
   }
 
   function getFilteredFiles() {
@@ -1327,59 +1712,20 @@
       if (state.fileFilter !== '__ALL__' && f.filename !== state.fileFilter) return false;
       if (!q) return true;
       const hay = [
-        f.filename,
-        f.patch,
-        ...(f.changes || []).flatMap(c => [
-          c.path,
-          c.label || '',
-          c.meta?.name || '',
-          c.meta?.id || '',
-          String(c.oldVal ?? ''),
-          String(c.newVal ?? '')
-        ])
+        f.filename, f.format, f.formatLabel, f.note, f.patch,
+        ...(f.zones || []).map(nodeToSearchText)
       ].join('\n').toLowerCase();
       return hay.includes(q);
     });
   }
 
-  // 把路径拆成：banner（数组/顶层路径） + groupName（条目名） + groupId + subPath
-  function parsePathHierarchy(c, filename) {
-    const p = c.path || '';
-    const firstBracket = p.indexOf('[');
-    if (firstBracket > 0) {
-      const banner = p.slice(0, firstBracket) || filename;
-      const closeBracket = p.indexOf(']', firstBracket);
-      if (closeBracket > firstBracket) {
-        const itemName = p.slice(firstBracket + 1, closeBracket);
-        const rest = p.slice(closeBracket + 1).replace(/^\./, '');
-        let subPath = rest || '(条目属性)';
-        const groupId = c.meta?.id || '';
-        return {
-          banner,
-          groupName: itemName || groupId || '条目',
-          groupId,
-          subPath
-        };
-      }
-    }
-    const parts = p.split('.');
-    const banner = parts.length > 1 ? parts[0] : (filename || '配置');
-    return {
-      banner,
-      groupName: parts.length > 1 ? parts.slice(1).join('.') : p || filename,
-      groupId: '',
-      subPath: ''
-    };
-  }
-
   function updateHeaderAndStats() {
     const filtered = getFilteredFiles();
     let add = 0, del = 0, mod = 0;
-    filtered.forEach(f => (f.changes || []).forEach(c => {
-      if (c.type === 'add') add++;
-      else if (c.type === 'del') del++;
-      else mod++;
-    }));
+    filtered.forEach(f => {
+      const s = countFileStats(f);
+      add += s.add; del += s.del; mod += s.mod;
+    });
 
     const pillAdd = $('#pillAdd'), pillDel = $('#pillDel'), pillMod = $('#pillMod');
     const prev = { a: pillAdd.textContent, d: pillDel.textContent, m: pillMod.textContent };
@@ -1390,14 +1736,15 @@
     if (prev.d !== pillDel.textContent) { pillDel.classList.remove('bump'); void pillDel.offsetWidth; pillDel.classList.add('bump'); }
     if (prev.m !== pillMod.textContent) { pillMod.classList.remove('bump'); void pillMod.offsetWidth; pillMod.classList.add('bump'); }
 
-    const total = filtered.reduce((s, f) => s + (f.changes ? f.changes.length : 0), 0);
+    const total = add + del + mod;
     $('#headChangeTotal').textContent = `${total} 处变动`;
 
     const menu = $('#ddMenu');
     const items = [`<div class="dd-opt ${state.fileFilter === '__ALL__' ? 'active' : ''}" data-file="__ALL__">全部文件</div>`];
     state.files.forEach(f => {
-      const cnt = (f.changes || []).length;
-      items.push(`<div class="dd-opt ${state.fileFilter === f.filename ? 'active' : ''}" data-file="${esc(f.filename)}">${esc(f.filename)} (${cnt})</div>`);
+      const s = countFileStats(f);
+      const cnt = s.add + s.del + s.mod;
+      items.push(`<div class="dd-opt ${state.fileFilter === f.filename ? 'active' : ''}" data-file="${esc(f.filename)}">[${esc(f.formatLabel || f.format)}] ${esc(f.filename)} (${cnt})</div>`);
     });
     menu.innerHTML = items.join('');
     $('#ddLabel').textContent = state.fileFilter === '__ALL__' ? '全部文件' : state.fileFilter;
@@ -1411,37 +1758,187 @@
     });
   }
 
-  function renderChangeItem(c, idx) {
-    const label = c.type === 'add' ? '新增' : c.type === 'del' ? '移除' : '修改';
-    const { subPath } = parsePathHierarchy(c, '');
-    const displayPath = subPath || c.path || '(根)';
-    const idBadge = c.meta?.id && !displayPath.includes(c.meta.id)
-      ? `<span class="change-label">${esc(c.meta.id)}</span>`
-      : '';
+  function typeLabel(t) { return t === 'add' ? '新增' : t === 'del' ? '移除' : '修改'; }
 
-    let body = '';
-    if (c.type === 'add') {
-      body = `
-        <div class="value-caption">新增内容</div>
-        <div class="json-block add">${esc(prettyJson(c.newVal))}</div>
-      `;
-    } else if (c.type === 'del') {
-      body = `
-        <div class="value-caption">被移除内容</div>
-        <div class="json-block del">${esc(prettyJson(c.oldVal))}</div>
-      `;
+  function renderSmallZone(node) {
+    const t = node.type;
+    const key = node.key || node.path || '(字段)';
+    const isPrimitiveVal = v => v === undefined || v === null || typeof v !== 'object';
+    const inline = !node.isContainer && isPrimitiveVal(node.oldVal) && isPrimitiveVal(node.newVal);
+
+    let valHtml = '';
+    let bodyHtml = '';
+
+    if (inline) {
+      if (t === 'add') valHtml = `<span class="val-new">${esc(prettyJson(node.newVal))}</span>`;
+      else if (t === 'del') valHtml = `<span class="val-old">${esc(prettyJson(node.oldVal))}</span>`;
+      else valHtml = `<span class="val-old">${esc(prettyJson(node.oldVal))}</span><span class="val-arrow">→</span><span class="val-new">${esc(prettyJson(node.newVal))}</span>`;
     } else {
-      body = `
-        <div class="value-caption">旧值 → 新值</div>
-        <div class="json-block old">${esc(prettyJson(c.oldVal))}</div>
-        <div class="json-block new">${esc(prettyJson(c.newVal))}</div>
-      `;
+      if (t === 'add') {
+        const p = truncateText(prettyJson(node.newVal));
+        bodyHtml = `<div class="value-caption">新增内容</div><div class="json-block add">${esc(p.text)}</div>`;
+      } else if (t === 'del') {
+        const p = truncateText(prettyJson(node.oldVal));
+        bodyHtml = `<div class="value-caption">被移除内容</div><div class="json-block del">${esc(p.text)}</div>`;
+      } else {
+        const op = truncateText(prettyJson(node.oldVal));
+        const np = truncateText(prettyJson(node.newVal));
+        bodyHtml = `
+          <div class="value-caption">旧值 → 新值</div>
+          <div class="json-block old">${esc(op.text)}</div>
+          <div class="json-block new">${esc(np.text)}</div>`;
+      }
+    }
+
+    const idHtml = node.meta?.id && !String(key).includes(node.meta.id)
+      ? `<span class="mid-id">${esc(node.meta.id)}</span>` : '';
+
+    return `
+      <div class="small-zone ${t}">
+        <div class="small-head">
+          <span class="type-tag ${t}">${typeLabel(t)}</span>
+          <span class="small-key">${esc(key)}</span>
+          ${idHtml}
+          ${inline ? `<span class="small-inline-val">${valHtml}</span>` : ''}
+        </div>
+        ${inline ? '' : `<div class="small-body">${bodyHtml}</div>`}
+      </div>
+    `;
+  }
+
+  function previewObjectKeys(val) {
+    if (isPlainObject(val)) {
+      const keys = Object.keys(val);
+      if (!keys.length) return '{}';
+      return `{ ${keys.slice(0, 4).join(', ')}${keys.length > 4 ? ', ...' : ''} }`;
+    }
+    if (Array.isArray(val)) return `[ ${val.length} 项 ]`;
+    return '';
+  }
+
+  function renderMidZone(node) {
+    const t = node.type;
+    const stats = collectLeafStats(node);
+    const bubbles = [
+      stats.add ? `<span class="bubble add">+${stats.add}</span>` : '',
+      stats.del ? `<span class="bubble del">-${stats.del}</span>` : '',
+      stats.mod ? `<span class="bubble mod">~${stats.mod}</span>` : ''
+    ].join('');
+
+    const name = node.meta?.name || node.key || node.path || '对象';
+    const id = node.meta?.id ? `<span class="mid-id">${esc(node.meta.id)}</span>` : '';
+    const previewVal = node.newVal ?? node.oldVal;
+    const preview = previewObjectKeys(previewVal);
+    const collapsed = state.allCollapsed ? 'collapsed' : '';
+    let innerHtml = '';
+
+    if (node.children && node.children.length) {
+      innerHtml = `<div class="mid-children">${node.children.map(c => c.isContainer ? renderMidZone(c) : renderSmallZone(c)).join('')}</div>`;
+    } else {
+      const p = truncateText(prettyJson(previewVal));
+      const cls = t === 'add' ? 'add' : t === 'del' ? 'del' : 'old';
+      innerHtml = `<div class="json-block ${cls}">${esc(p.text)}</div>`;
     }
 
     return `
-      <div class="change-item ${c.type}" style="animation-delay:${Math.min(idx, 12) * 14}ms">
+      <div class="mid-zone ${collapsed}">
+        <div class="mid-head">
+          <span class="tri"></span>
+          <span class="type-tag ${t}">${typeLabel(t)}</span>
+          <span class="mid-key">${esc(name)}</span>
+          ${preview ? `<span class="mid-preview">${esc(preview)}</span>` : ''}
+          ${id}
+          <div class="mid-badges">${bubbles}</div>
+        </div>
+        <div class="collapsible">
+          <div class="collapsible-inner">
+            <div class="mid-body">${innerHtml}</div>
+          </div>
+        </div>
+      </div>
+    `;
+  }
+
+  function renderZone(node) {
+    return node.isContainer ? renderMidZone(node) : renderSmallZone(node);
+  }
+
+  // 收集所有叶子节点，用于路径分组的扁平呈现
+  function flattenLeaves(node, out = []) {
+    if (!node) return out;
+    if (node.children && node.children.length) {
+      node.children.forEach(c => flattenLeaves(c, out));
+    } else {
+      out.push(node);
+    }
+    return out;
+  }
+
+  // 把路径拆成：banner（数组/顶层路径） + groupName（条目名） + groupId + subPath
+  function parsePathHierarchy(node, filename) {
+    const p = node.path || '';
+    const firstBracket = p.indexOf('[');
+    if (firstBracket > 0) {
+      const closeBracket = p.indexOf(']', firstBracket);
+      if (closeBracket > firstBracket) {
+        const banner = p.slice(0, firstBracket) || filename;
+        const itemName = p.slice(firstBracket + 1, closeBracket);
+        const rest = p.slice(closeBracket + 1).replace(/^\./, '');
+        return {
+          banner,
+          groupName: itemName || node.meta?.id || '条目',
+          groupId: node.meta?.id || '',
+          subPath: rest || '(条目属性)'
+        };
+      }
+    }
+    const parts = p.split('.');
+    return {
+      banner: parts.length > 1 ? parts[0] : (filename || '配置'),
+      groupName: parts.length > 1 ? parts.slice(1).join('.') : (p || filename),
+      groupId: '',
+      subPath: ''
+    };
+  }
+
+  function groupChangesByHierarchy(file) {
+    const bannerMap = new Map();
+    (file.zones || []).forEach(zone => {
+      flattenLeaves(zone).forEach(node => {
+        const h = parsePathHierarchy(node, file.filename);
+        if (!bannerMap.has(h.banner)) bannerMap.set(h.banner, new Map());
+        const groupMap = bannerMap.get(h.banner);
+        const key = `${h.groupName}::${h.groupId}`;
+        if (!groupMap.has(key)) groupMap.set(key, { name: h.groupName, id: h.groupId, nodes: [] });
+        groupMap.get(key).nodes.push({ node, subPath: h.subPath });
+      });
+    });
+    return bannerMap;
+  }
+
+  function renderChangeItem(entry) {
+    const { node, subPath } = entry;
+    const t = node.type;
+    const displayPath = subPath || node.path || '(根)';
+    const idBadge = node.meta?.id && !displayPath.includes(node.meta.id)
+      ? `<span class="change-label">${esc(node.meta.id)}</span>` : '';
+
+    let body = '';
+    if (t === 'add') {
+      body = `<div class="value-caption">新增内容</div><div class="json-block add">${esc(truncateText(prettyJson(node.newVal)).text)}</div>`;
+    } else if (t === 'del') {
+      body = `<div class="value-caption">被移除内容</div><div class="json-block del">${esc(truncateText(prettyJson(node.oldVal)).text)}</div>`;
+    } else {
+      body = `
+        <div class="value-caption">旧值 → 新值</div>
+        <div class="json-block old">${esc(truncateText(prettyJson(node.oldVal)).text)}</div>
+        <div class="json-block new">${esc(truncateText(prettyJson(node.newVal)).text)}</div>`;
+    }
+
+    return `
+      <div class="change-item ${t}">
         <div class="change-top">
-          <span class="type-tag ${c.type}">${label}</span>
+          <span class="type-tag ${t}">${typeLabel(t)}</span>
           <span class="change-path">${esc(displayPath)}</span>
           ${idBadge}
         </div>
@@ -1450,9 +1947,56 @@
     `;
   }
 
+  function renderPathFile(fi, file) {
+    const tagCls = /^[A-Z0-9]+$/.test(file.formatLabel || '') ? file.formatLabel : 'TEXT';
+    const bannerMap = groupChangesByHierarchy(file);
+    const blocks = [...bannerMap.entries()].map(([banner, groupMap]) => {
+      const groups = [...groupMap.values()];
+      const changeCnt = groups.reduce((s, g) => s + g.nodes.length, 0);
+      const groupHtml = groups.map(g => {
+        let a = 0, d = 0, m = 0;
+        g.nodes.forEach(({ node }) => node.type === 'add' ? a++ : node.type === 'del' ? d++ : m++);
+        const bubbles = [
+          a ? `<span class="bubble add">+${a}</span>` : '',
+          d ? `<span class="bubble del">-${d}</span>` : '',
+          m ? `<span class="bubble mod">~${m}</span>` : ''
+        ].join('');
+        return `
+          <div class="entity-group ${state.allCollapsed ? '' : 'open'}">
+            <div class="entity-head">
+              <span class="tri"></span>
+              <span class="entity-name">${esc(g.name)}</span>
+              ${g.id ? `<span class="entity-id">${esc(g.id)}</span>` : ''}
+              <div class="entity-badges">${bubbles}</div>
+            </div>
+            <div class="entity-body collapsible">
+              <div class="collapsible-inner">${g.nodes.map(renderChangeItem).join('')}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="file-block ${state.allCollapsed ? 'collapsed' : ''}">
+          <div class="file-banner">
+            <span class="tri"></span>
+            <span class="file-tag ${esc(tagCls)}">${esc(file.formatLabel || file.format.toUpperCase())}</span>
+            <span>${esc(banner)}</span>
+            <span class="file-count">${changeCnt} 处变动</span>
+          </div>
+          <div class="collapsible">
+            <div class="collapsible-inner">${groupHtml}</div>
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    return `<div class="file-wrap" style="--i:${fi}">${blocks}</div>`;
+  }
+
   function renderRawPatch(file) {
     if (!file.patch) {
-      return '<pre class="raw-diff"><span class="ctx">（无 patch 文本：二进制文件或超出 API 限制）</span></pre>';
+      return '<pre class="raw-diff"><span class="ctx">（无 patch 文本：二进制文件、空文件或超出 API 限制）</span></pre>';
     }
     const html = file.patch.split('\n').map(line => {
       let cls = 'ctx';
@@ -1464,25 +2008,32 @@
     return `<pre class="raw-diff">${html}</pre>`;
   }
 
-  function groupChangesByHierarchy(file) {
-    const bannerMap = new Map();
-    (file.changes || []).forEach(c => {
-      const h = parsePathHierarchy(c, file.filename);
-      if (!bannerMap.has(h.banner)) {
-        bannerMap.set(h.banner, new Map());
-      }
-      const groupMap = bannerMap.get(h.banner);
-      const key = `${h.groupName}::${h.groupId}`;
-      if (!groupMap.has(key)) {
-        groupMap.set(key, {
-          name: h.groupName,
-          id: h.groupId,
-          changes: []
-        });
-      }
-      groupMap.get(key).changes.push(c);
-    });
-    return bannerMap;
+  function renderFileBlock(f, idx) {
+    const stats = countFileStats(f);
+    const total = stats.add + stats.del + stats.mod;
+    const collapsed = state.allCollapsed ? 'collapsed' : '';
+    const tagCls = /^[A-Z0-9]+$/.test(f.formatLabel || '') ? f.formatLabel : 'TEXT';
+
+    return `
+      <div class="file-block ${collapsed}" style="--i:${idx}">
+        <div class="file-banner">
+          <span class="tri"></span>
+          <span class="file-tag ${esc(tagCls)}">${esc(f.formatLabel || f.format.toUpperCase())}</span>
+          <span>${esc(f.filename)}</span>
+          <span class="file-count">${total} 处变动 · +${f.additions} -${f.deletions}</span>
+        </div>
+        <div class="collapsible">
+          <div class="collapsible-inner">
+            ${f.note ? `<div class="file-subnote">${esc(f.note)}</div>` : ''}
+            <div class="zone-list">
+              ${(f.zones || []).length
+                ? f.zones.map(renderZone).join('')
+                : '<div class="empty" style="border:0;padding:20px">没有可显示的差异</div>'}
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
   }
 
   function renderMain() {
@@ -1496,88 +2047,51 @@
     }
 
     if (state.view === 'raw') {
-      container.innerHTML = filtered.map((f, i) => `
-        <div class="file-block ${state.allCollapsed ? 'collapsed' : ''}" style="--i:${i}">
-          <div class="file-banner">
-            <span class="tri"></span>
-            <span class="file-tag">文件</span>
-            <span>${esc(f.filename)}</span>
-            <span class="file-count">+${f.additions} -${f.deletions}</span>
-          </div>
-          <div class="collapsible">
-            <div class="collapsible-inner">${renderRawPatch(f)}</div>
-          </div>
-        </div>
-      `).join('');
-      bindCollapseEvents();
-      return;
-    }
-
-    container.innerHTML = filtered.map((f, fi) => {
-      const bannerMap = groupChangesByHierarchy(f);
-      const bannerBlocks = [...bannerMap.entries()].map(([banner, groupMap]) => {
-        const groups = [...groupMap.values()];
-        const groupHtml = groups.map(g => {
-          let a = 0, d = 0, m = 0;
-          g.changes.forEach(c => c.type === 'add' ? a++ : c.type === 'del' ? d++ : m++);
-          const bubbles = [
-            a ? `<span class="bubble add">+${a}</span>` : '',
-            d ? `<span class="bubble del">-${d}</span>` : '',
-            m ? `<span class="bubble mod">~${m}</span>` : ''
-          ].join('');
-          const openCls = state.allCollapsed ? '' : 'open';
-          return `
-            <div class="entity-group ${openCls}">
-              <div class="entity-head">
-                <span class="tri"></span>
-                <span class="entity-name">${esc(g.name)}</span>
-                ${g.id ? `<span class="entity-id">${esc(g.id)}</span>` : ''}
-                <div class="entity-badges">${bubbles}</div>
-              </div>
-              <div class="entity-body collapsible">
-                <div class="collapsible-inner">
-                  ${g.changes.map((c, ci) => renderChangeItem(c, ci)).join('')}
-                </div>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        const blockCollapsed = state.allCollapsed ? 'collapsed' : '';
-        const changeCnt = groups.reduce((s, g) => s + g.changes.length, 0);
+      container.innerHTML = filtered.map((f, i) => {
+        const tagCls = /^[A-Z0-9]+$/.test(f.formatLabel || '') ? f.formatLabel : 'PATCH';
         return `
-          <div class="file-block ${blockCollapsed}">
+          <div class="file-block ${state.allCollapsed ? 'collapsed' : ''}" style="--i:${i}">
             <div class="file-banner">
               <span class="tri"></span>
-              <span class="file-tag">${esc(f.filename)}</span>
-              <span>${esc(banner)}</span>
-              <span class="file-count">${changeCnt} 处变动</span>
+              <span class="file-tag ${esc(tagCls)}">${esc(f.formatLabel || f.format.toUpperCase())}</span>
+              <span>${esc(f.filename)}</span>
+              <span class="file-count">+${f.additions} -${f.deletions}</span>
             </div>
             <div class="collapsible">
-              <div class="collapsible-inner">
-                ${groupHtml}
-              </div>
+              <div class="collapsible-inner">${renderRawPatch(f)}</div>
             </div>
           </div>
         `;
       }).join('');
+      bindCollapseEvents();
+      return;
+    }
 
-      return `<div class="file-wrap" style="--i:${fi}">${bannerBlocks}</div>`;
-    }).join('');
+    if (state.view === 'path') {
+      container.innerHTML = filtered.map((f, fi) => renderPathFile(fi, f)).join('');
+      bindCollapseEvents();
+      return;
+    }
 
+    container.innerHTML = filtered.map((f, fi) => renderFileBlock(f, fi)).join('');
     bindCollapseEvents();
   }
 
   function bindCollapseEvents() {
     document.querySelectorAll('.file-block > .file-banner').forEach(banner => {
       banner.addEventListener('click', () => {
-        const block = banner.parentElement;
-        block.classList.toggle('collapsed');
+        banner.parentElement.classList.toggle('collapsed');
       });
     });
-
+    document.querySelectorAll('.mid-head').forEach(head => {
+      head.addEventListener('click', e => {
+        e.stopPropagation();
+        head.parentElement.classList.toggle('collapsed');
+      });
+    });
     document.querySelectorAll('.entity-head').forEach(head => {
-      head.addEventListener('click', () => {
+      head.addEventListener('click', e => {
+        e.stopPropagation();
         head.parentElement.classList.toggle('open');
       });
     });
@@ -1651,7 +2165,10 @@
       state.allCollapsed = false;
       $('#collapseAllBtn').textContent = '全部收起';
 
-      const totalChanges = files.reduce((s, f) => s + (f.changes || []).length, 0);
+      const totalChanges = files.reduce((s, f) => {
+        const st = countFileStats(f);
+        return s + st.add + st.del + st.mod;
+      }, 0);
       state.fileCountCache.set(commit.sha, { files: files.length, changes: totalChanges });
 
       setHeadTitle(
@@ -1686,7 +2203,10 @@
       state.allCollapsed = false;
       $('#collapseAllBtn').textContent = '全部收起';
 
-      const totalChanges = files.reduce((s, f) => s + (f.changes || []).length, 0);
+      const totalChanges = files.reduce((s, f) => {
+        const st = countFileStats(f);
+        return s + st.add + st.del + st.mod;
+      }, 0);
       setHeadTitle(
         `${base} → ${head}`,
         `${data.ahead_by} ahead`,
@@ -1703,11 +2223,26 @@
     }
   }
 
+  function fillCompareSelects() {
+    const opts = state.commits.map(c => {
+      const msg = c.commit.message.split('\n')[0];
+      const date = fmtDateTime(c.commit.author.date);
+      return `<option value="${c.sha}">${esc(c.sha.slice(0, 7))} · ${esc(msg)} · ${esc(date)}</option>`;
+    }).join('');
+    const baseSel = $('#baseSelect');
+    const headSel = $('#headSelect');
+    baseSel.innerHTML = opts;
+    headSel.innerHTML = opts;
+    baseSel.selectedIndex = state.commits.length > 1 ? 1 : 0;
+    headSel.selectedIndex = 0;
+  }
+
   async function loadCommits() {
     $('#timeline').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     try {
       const commits = await api(`/repos/${OWNER}/${REPO}/commits?per_page=40`);
       state.commits = commits;
+      fillCompareSelects();
       state.compareMode = false;
       renderTimeline();
       if (commits.length) {
@@ -1733,13 +2268,9 @@
   $('#collapseAllBtn').addEventListener('click', () => {
     state.allCollapsed = !state.allCollapsed;
     $('#collapseAllBtn').textContent = state.allCollapsed ? '全部展开' : '全部收起';
-
-    document.querySelectorAll('.file-block').forEach(block => {
-      block.classList.toggle('collapsed', state.allCollapsed);
-    });
-    document.querySelectorAll('.entity-group').forEach(group => {
-      group.classList.toggle('open', !state.allCollapsed);
-    });
+    document.querySelectorAll('.file-block').forEach(b => b.classList.toggle('collapsed', state.allCollapsed));
+    document.querySelectorAll('.mid-zone').forEach(m => m.classList.toggle('collapsed', state.allCollapsed));
+    document.querySelectorAll('.entity-group').forEach(g => g.classList.toggle('open', !state.allCollapsed));
   });
 
   $('#searchInput').addEventListener('input', e => {
@@ -1756,10 +2287,13 @@
   $('#exportBtn').addEventListener('click', () => {
     const filtered = getFilteredFiles().map(f => ({
       file: f.filename,
+      format: f.format,
+      formatLabel: f.formatLabel,
+      note: f.note,
       status: f.status,
       additions: f.additions,
       deletions: f.deletions,
-      changes: f.changes
+      zones: f.zones
     }));
     const blob = new Blob([JSON.stringify({
       repo: `${OWNER}/${REPO}`,
@@ -1779,15 +2313,11 @@
     const btn = $('#compareToggle');
     drawer.classList.toggle('show');
     btn.classList.toggle('active', drawer.classList.contains('show'));
-    if (drawer.classList.contains('show') && !$('#headInput').value) {
-      $('#headInput').value = state.commits[0]?.sha.slice(0, 7) || 'main';
-      setTimeout(() => $('#baseInput').focus(), 240);
-    }
   });
 
   $('#compareGo').addEventListener('click', () => {
-    const base = $('#baseInput').value.trim();
-    const head = $('#headInput').value.trim();
+    const base = $('#baseSelect').value;
+    const head = $('#headSelect').value;
     if (!base || !head) return;
     loadCompare(base, head);
   });
@@ -1810,7 +2340,7 @@
     if (token) localStorage.setItem('gh_offlimits_token', token);
     else localStorage.removeItem('gh_offlimits_token');
     apiCache.clear();
-    rawCache.clear();
+    contentCache.clear();
     closeTokenModal();
     loadCommits();
   });
@@ -1822,7 +2352,7 @@
     btn.classList.add('spinning');
     setTimeout(() => btn.classList.remove('spinning'), 700);
     apiCache.clear();
-    rawCache.clear();
+    contentCache.clear();
     loadCommits();
   });
 
