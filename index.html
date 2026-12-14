@@ -1,0 +1,1833 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>offlimits-config · 配置变动记录</title>
+<style>
+  :root {
+    color-scheme: dark;
+    --bg: #090c11;
+    --panel: #10151d;
+    --panel-2: #141b25;
+    --panel-3: #1b2432;
+    --line: #222e3d;
+    --line-2: #324257;
+    --text: #e8eff8;
+    --text-2: #c5d1e0;
+    --muted: #8897ab;
+    --dim: #5d6c80;
+    --blue: #58a6ff;
+    --blue-bg: #12273f;
+    --blue-line: #295380;
+    --green: #46c46d;
+    --green-bg: #0f2919;
+    --green-line: #1f5c37;
+    --red: #ff6b63;
+    --red-bg: #2c1316;
+    --red-line: #6a2a2f;
+    --amber: #e0a82e;
+    --amber-bg: #2b210d;
+    --amber-line: #604a1c;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    --ease: cubic-bezier(.2, .8, .2, 1);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+                 "PingFang SC", "Microsoft YaHei", sans-serif;
+    font-size: 13px;
+    line-height: 1.5;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  button, input { font: inherit; color: inherit; }
+  a { color: var(--blue); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+  @keyframes slideUp { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.16); } 100% { transform: scale(1); } }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes shimmer {
+    0% { background-position: -420px 0; }
+    100% { background-position: 420px 0; }
+  }
+  @keyframes pulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,.45); }
+    50% { box-shadow: 0 0 0 5px rgba(88,166,255,0); }
+  }
+
+  /* 顶部栏 */
+  .repo-bar {
+    height: 46px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .repo-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .repo-brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  .repo-brand .sub { color: var(--muted); font-weight: 400; }
+  .bar-spacer { flex: 1; }
+
+  .bar-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color .18s var(--ease), border-color .18s var(--ease),
+                background .18s var(--ease), transform .12s var(--ease);
+  }
+  .bar-btn:hover { color: var(--text); border-color: var(--line-2); background: var(--panel-3); }
+  .bar-btn:active { transform: scale(.96); }
+  .bar-btn.active { color: var(--blue); border-color: var(--blue-line); background: var(--blue-bg); }
+  .bar-btn .rot { display: inline-block; }
+  .bar-btn.spinning .rot { animation: spin .7s linear; }
+
+  /* 版本对比抽屉 */
+  .compare-drawer {
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-5px);
+    background: var(--panel-2);
+    border-bottom: 1px solid var(--line);
+    padding: 0 14px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    transition: max-height .28s var(--ease), opacity .2s var(--ease),
+                padding .28s var(--ease), transform .28s var(--ease);
+    flex-shrink: 0;
+  }
+  .compare-drawer.show {
+    max-height: 82px;
+    opacity: 1;
+    transform: none;
+    padding: 8px 14px;
+  }
+  .compare-drawer label { font-size: 12px; color: var(--muted); }
+  .compare-drawer input {
+    height: 30px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--bg);
+    font-family: var(--mono);
+    font-size: 12px;
+    outline: none;
+    width: 200px;
+    color: var(--text);
+    transition: border-color .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .compare-drawer input:focus {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(88,166,255,.13);
+  }
+  .primary-btn {
+    height: 30px;
+    padding: 0 14px;
+    border-radius: 6px;
+    border: 1px solid #2b6cb0;
+    background: #1a4678;
+    color: #e1f0ff;
+    cursor: pointer;
+    font-weight: 650;
+    font-size: 12px;
+    transition: background .18s var(--ease), transform .12s var(--ease);
+  }
+  .primary-btn:hover { background: #235a96; }
+  .primary-btn:active { transform: scale(.96); }
+
+  /* 主体 */
+  .shell {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+  }
+
+  /* 左侧时间线 */
+  aside.left {
+    width: 280px;
+    flex-shrink: 0;
+    background: #0c1017;
+    border-right: 1px solid var(--line);
+    display: flex;
+    flex-direction: column;
+  }
+  .left-head {
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: var(--muted);
+    font-weight: 600;
+  }
+  #timeline {
+    flex: 1;
+    overflow-y: auto;
+    padding: 6px;
+  }
+  .c-item {
+    position: relative;
+    padding: 10px 10px 10px 13px;
+    border-radius: 8px;
+    margin-bottom: 5px;
+    cursor: pointer;
+    border: 1px solid transparent;
+    background: rgba(255,255,255,.015);
+    animation: slideUp .24s var(--ease) both;
+    animation-delay: calc(min(var(--i, 0), 14) * 16ms);
+    transition: background .16s var(--ease), border-color .16s var(--ease),
+                transform .16s var(--ease);
+  }
+  .c-item::before {
+    content: "";
+    position: absolute;
+    left: 3px; top: 9px; bottom: 9px;
+    width: 3px;
+    border-radius: 3px;
+    background: var(--blue);
+    opacity: 0;
+    transform: scaleY(.2);
+    transition: opacity .2s var(--ease), transform .22s var(--ease);
+  }
+  .c-item:hover { background: #131b27; border-color: #1f2b3c; transform: translateX(2px); }
+  .c-item.active {
+    background: #13243a;
+    border-color: #2b5587;
+  }
+  .c-item.active::before { opacity: 1; transform: scaleY(1); }
+
+  .c-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .c-num {
+    color: var(--blue);
+    font-weight: 700;
+    background: rgba(88,166,255,.12);
+    padding: 1px 5px;
+    border-radius: 4px;
+  }
+  .c-title {
+    margin-top: 5px;
+    font-size: 13px;
+    font-weight: 650;
+    color: #eef5ff;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .c-sub {
+    margin-top: 4px;
+    font-size: 11px;
+    color: var(--muted);
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .c-sha {
+    font-family: var(--mono);
+    color: #9db7d4;
+  }
+  .c-dot {
+    width: 5px; height: 5px; border-radius: 50%;
+    background: var(--blue);
+    display: inline-block;
+  }
+
+  /* 右侧主区 */
+  main.right {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .detail-head {
+    padding: 14px 18px 12px;
+    border-bottom: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+  }
+  .head-left .title-line {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .head-left h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 750;
+    color: #f3f8ff;
+  }
+  .ver-tag {
+    padding: 3px 10px;
+    border-radius: 6px;
+    background: var(--blue-bg);
+    border: 1px solid var(--blue-line);
+    color: #9ed0ff;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .ver-tag.bump { animation: pop .28s var(--ease); }
+  .head-left .sub {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--text-2);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .head-left .sub span {
+    background: var(--panel-2);
+    border: 1px solid var(--line);
+    padding: 2px 8px;
+    border-radius: 5px;
+  }
+
+  .head-right {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+  }
+  .view-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .view-seg {
+    display: inline-flex;
+    border: 1px solid var(--line);
+    border-radius: 6px;
+    overflow: hidden;
+    background: var(--panel-2);
+  }
+  .view-seg button {
+    border: 0;
+    background: transparent;
+    padding: 5px 11px;
+    color: var(--muted);
+    cursor: pointer;
+    font-size: 12px;
+    transition: background .18s var(--ease), color .18s var(--ease);
+  }
+  .view-seg button:hover { color: var(--text); }
+  .view-seg button.active {
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-weight: 650;
+  }
+  .export-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .export-btn {
+    height: 28px;
+    padding: 0 10px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12px;
+    transition: border-color .18s var(--ease), transform .12s var(--ease), background .18s var(--ease);
+  }
+  .export-btn:hover { border-color: var(--line-2); background: var(--panel-3); }
+  .export-btn:active { transform: scale(.95); }
+
+  /* 工具栏 */
+  .toolbar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 10px 18px;
+    border-bottom: 1px solid var(--line);
+    background: #0d1219;
+  }
+  .search-wrap {
+    flex: 1;
+    min-width: 210px;
+    height: 32px;
+    border: 1px solid var(--line);
+    border-radius: 7px;
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    padding: 0 11px;
+    transition: border-color .18s var(--ease), box-shadow .18s var(--ease);
+  }
+  .search-wrap:focus-within {
+    border-color: var(--blue);
+    box-shadow: 0 0 0 3px rgba(88,166,255,.12);
+  }
+  .search-wrap input {
+    flex: 1;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    font-size: 12.5px;
+    color: var(--text);
+  }
+  .search-wrap input::placeholder { color: var(--dim); }
+
+  .mini-btn {
+    height: 32px;
+    padding: 0 12px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 12px;
+    transition: color .18s var(--ease), border-color .18s var(--ease), transform .1s var(--ease);
+  }
+  .mini-btn:hover { color: var(--text); border-color: var(--line-2); }
+  .mini-btn:active { transform: scale(.96); }
+
+  /* 文件下拉 */
+  .dropdown { position: relative; }
+  .dd-trigger {
+    height: 32px;
+    min-width: 150px;
+    max-width: 280px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    color: var(--text);
+    cursor: pointer;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    transition: border-color .18s var(--ease);
+  }
+  .dd-trigger:hover { border-color: var(--line-2); }
+  .dd-trigger span:first-child {
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .dd-trigger .caret {
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid var(--muted);
+    transition: transform .2s var(--ease);
+    flex-shrink: 0;
+  }
+  .dropdown.open .dd-trigger .caret { transform: rotate(180deg); }
+  .dd-menu {
+    position: absolute;
+    top: calc(100% + 6px);
+    right: 0;
+    min-width: 240px;
+    max-height: 300px;
+    overflow-y: auto;
+    background: #151d28;
+    border: 1px solid var(--line-2);
+    border-radius: 8px;
+    padding: 4px;
+    z-index: 30;
+    box-shadow: 0 12px 32px rgba(0,0,0,.5);
+    opacity: 0;
+    transform: translateY(-6px) scale(.98);
+    pointer-events: none;
+    transition: opacity .18s var(--ease), transform .2s var(--ease);
+  }
+  .dropdown.open .dd-menu {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+  }
+  .dd-opt {
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 12px;
+    color: #d3dfee;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    transition: background .15s var(--ease), color .15s var(--ease);
+  }
+  .dd-opt:hover { background: #1d2a3b; }
+  .dd-opt.active { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
+
+  .stats {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+  }
+  .stat-pill {
+    padding: 4px 9px;
+    border-radius: 6px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .stat-pill.add { color: var(--green); border-color: var(--green-line); background: var(--green-bg); }
+  .stat-pill.del { color: var(--red); border-color: var(--red-line); background: var(--red-bg); }
+  .stat-pill.mod { color: var(--amber); border-color: var(--amber-line); background: var(--amber-bg); }
+  .stat-pill.bump { animation: pop .32s var(--ease); }
+
+  /* 内容区 */
+  .content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 14px 18px 44px;
+  }
+
+  /* 可折叠容器通用平滑动画 */
+  .collapsible {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows .24s var(--ease), opacity .2s var(--ease);
+  }
+  .collapsed > .collapsible,
+  .entity-group:not(.open) > .entity-body {
+    grid-template-rows: 0fr;
+    opacity: 0;
+  }
+  .collapsible-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* 文件块 */
+  .file-block {
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    overflow: hidden;
+    animation: slideUp .24s var(--ease) both;
+    animation-delay: calc(min(var(--i, 0), 10) * 20ms);
+  }
+  .file-banner {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 10px 14px;
+    background: #122238;
+    border-bottom: 1px solid var(--blue-line);
+    color: #9dd0ff;
+    font-family: var(--mono);
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    user-select: none;
+    transition: background .16s var(--ease);
+  }
+  .file-banner:hover { background: #162b47; }
+  .file-block.collapsed .file-banner { border-bottom-color: transparent; }
+
+  .tri {
+    width: 0; height: 0;
+    border-top: 4.5px solid transparent;
+    border-bottom: 4.5px solid transparent;
+    border-left: 7px solid #9dd0ff;
+    transition: transform .2s var(--ease);
+    flex-shrink: 0;
+  }
+  .collapsed > .file-banner .tri,
+  .entity-group:not(.open) > .entity-head .tri {
+    transform: rotate(0deg);
+  }
+  .file-block:not(.collapsed) > .file-banner .tri,
+  .entity-group.open > .entity-head .tri {
+    transform: rotate(90deg);
+  }
+
+  .file-banner .file-tag {
+    font-family: inherit;
+    font-size: 10.5px;
+    padding: 2px 6px;
+    border-radius: 4px;
+    background: #1b3960;
+    color: #b6dcff;
+  }
+  .file-banner .file-count {
+    margin-left: auto;
+    font-size: 11.5px;
+    color: #8cb4df;
+    font-weight: 500;
+  }
+
+  /* 条目分组（如 achievement/list 下的具体条目） */
+  .entity-group {
+    border-bottom: 1px solid #192330;
+  }
+  .entity-group:last-child { border-bottom: 0; }
+
+  .entity-head {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 14px;
+    cursor: pointer;
+    user-select: none;
+    background: #0e141d;
+    transition: background .16s var(--ease);
+  }
+  .entity-head:hover { background: #131c28; }
+
+  .entity-name {
+    font-size: 13px;
+    font-weight: 650;
+    color: #dce8f7;
+  }
+  .entity-id {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--dim);
+  }
+  .entity-badges {
+    margin-left: auto;
+    display: flex;
+    gap: 5px;
+  }
+  .bubble {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 11px;
+    background: #1c2838;
+    color: #b9cbe0;
+  }
+  .bubble.add { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .bubble.del { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+  .bubble.mod { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+
+  /* 变更项 */
+  .change-item {
+    padding: 12px 14px 14px 26px;
+    border-top: 1px solid #16202d;
+    border-left: 4px solid transparent;
+    transition: background .15s var(--ease);
+    animation: fadeIn .22s var(--ease) both;
+  }
+  .change-item:hover { background: rgba(88,166,255,.035); }
+  .change-item.add { border-left-color: var(--green); }
+  .change-item.del { border-left-color: var(--red); }
+  .change-item.mod { border-left-color: var(--amber); }
+
+  .change-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+  }
+  .type-tag {
+    font-size: 11px;
+    font-weight: 750;
+    padding: 2px 7px;
+    border-radius: 4px;
+    flex-shrink: 0;
+  }
+  .type-tag.add { background: var(--green-bg); color: var(--green); border: 1px solid var(--green-line); }
+  .type-tag.del { background: var(--red-bg); color: var(--red); border: 1px solid var(--red-line); }
+  .type-tag.mod { background: var(--amber-bg); color: var(--amber); border: 1px solid var(--amber-line); }
+
+  .change-path {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    font-weight: 650;
+    color: #e4eefb;
+    word-break: break-all;
+  }
+  .change-label {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #8fb4da;
+    background: #142033;
+    border: 1px solid #20344f;
+    padding: 1px 6px;
+    border-radius: 4px;
+  }
+
+  .value-caption {
+    font-size: 11px;
+    color: var(--muted);
+    margin: 6px 0 4px;
+    font-family: var(--mono);
+  }
+
+  .json-block {
+    margin-top: 6px;
+    padding: 11px 13px;
+    border-radius: 6px;
+    border: 1px solid;
+    border-left-width: 4px;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.55;
+    white-space: pre;
+    overflow-x: auto;
+    tab-size: 2;
+  }
+  .json-block.add {
+    background: var(--green-bg);
+    border-color: var(--green-line);
+    border-left-color: var(--green);
+    color: #c7f5d2;
+  }
+  .json-block.del {
+    background: var(--red-bg);
+    border-color: var(--red-line);
+    border-left-color: var(--red);
+    color: #ffc9c4;
+  }
+  .json-block.old {
+    background: var(--red-bg);
+    border-color: var(--red-line);
+    border-left-color: var(--red);
+    color: #ffc9c4;
+    margin-bottom: 8px;
+  }
+  .json-block.new {
+    background: var(--green-bg);
+    border-color: var(--green-line);
+    border-left-color: var(--green);
+    color: #c7f5d2;
+  }
+
+  /* 原始差异 */
+  pre.raw-diff {
+    margin: 0;
+    padding: 12px 14px;
+    background: #0b1017;
+    font-family: var(--mono);
+    font-size: 12px;
+    line-height: 1.58;
+    overflow-x: auto;
+    white-space: pre;
+  }
+  .raw-diff .plus { color: #7ee787; }
+  .raw-diff .minus { color: #ffa198; }
+  .raw-diff .hunk { color: #79c0ff; }
+  .raw-diff .ctx { color: #7c8796; }
+
+  /* 空态 / 骨架 */
+  .empty {
+    padding: 40px 18px;
+    text-align: center;
+    color: var(--muted);
+    border: 1px dashed var(--line);
+    border-radius: 9px;
+    animation: fadeIn .25s var(--ease) both;
+  }
+  .skeleton {
+    height: 56px;
+    border-radius: 8px;
+    margin-bottom: 8px;
+    border: 1px solid var(--line);
+    background: linear-gradient(90deg, #10161f 25%, #172231 37%, #10161f 63%);
+    background-size: 800px 100%;
+    animation: shimmer 1.2s linear infinite;
+  }
+
+  /* Token 弹窗 */
+  .modal-mask {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,.65);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 100;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s var(--ease);
+  }
+  .modal-mask.open { opacity: 1; pointer-events: auto; }
+  .modal-card {
+    width: 390px;
+    max-width: calc(100vw - 28px);
+    background: #181e27;
+    border: 1px solid #2d394a;
+    border-radius: 10px;
+    padding: 18px;
+    box-shadow: 0 22px 55px rgba(0,0,0,.6);
+    transform: scale(.96) translateY(6px);
+    transition: transform .22s var(--ease);
+  }
+  .modal-mask.open .modal-card { transform: none; }
+  .modal-title {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #e6eef8;
+    margin-bottom: 12px;
+  }
+  .modal-input {
+    width: 100%;
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid #3b5e85;
+    background: #0d1218;
+    padding: 0 11px;
+    outline: none;
+    font-size: 13px;
+    color: var(--text);
+    box-shadow: 0 0 0 2px rgba(88,166,255,.08);
+  }
+  .modal-input:focus { border-color: var(--blue); }
+  .modal-foot {
+    margin-top: 13px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+  }
+  .modal-hint { font-size: 12px; color: var(--muted); }
+  .modal-save {
+    height: 34px;
+    padding: 0 16px;
+    border-radius: 6px;
+    border: 1px solid #2b6cb0;
+    background: #173a63;
+    color: #b8dcff;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .18s var(--ease), transform .12s var(--ease);
+  }
+  .modal-save:hover { background: #1f4d82; }
+  .modal-save:active { transform: scale(.96); }
+
+  ::-webkit-scrollbar { width: 8px; height: 8px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: #223044; border-radius: 6px; }
+  ::-webkit-scrollbar-thumb:hover { background: #314665; }
+
+  @media (max-width: 760px) {
+    aside.left { width: 210px; }
+    .stats { margin-left: 0; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: .001ms !important;
+      transition-duration: .001ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+
+<div class="repo-bar">
+  <div class="repo-brand">
+    <span class="dot"></span>
+    <span class="sub">配置变动</span>
+    HGfds29 / offlimits-config
+    <a href="https://github.com/HGfds29/offlimits-config" target="_blank" rel="noopener" style="font-size:11px;font-weight:400;">↗</a>
+  </div>
+  <div class="bar-spacer"></div>
+  <button class="bar-btn" id="compareToggle">版本对比</button>
+  <button class="bar-btn" id="tokenBtn">Token</button>
+  <button class="bar-btn" id="refreshBtn"><span class="rot">↻</span> 刷新</button>
+</div>
+
+<div class="compare-drawer" id="compareDrawer">
+  <label>base</label>
+  <input id="baseInput" placeholder="旧 commit / 分支">
+  <label>head</label>
+  <input id="headInput" placeholder="新 commit / 分支，默认最新">
+  <button class="primary-btn" id="compareGo">对比</button>
+</div>
+
+<div class="shell">
+  <aside class="left">
+    <div class="left-head">
+      <span>变动记录</span>
+      <span id="commitCount">-</span>
+    </div>
+    <div id="timeline">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </aside>
+
+  <main class="right">
+    <div class="detail-head">
+      <div class="head-left">
+        <div class="title-line">
+          <h2 id="headDate">加载中…</h2>
+          <span class="ver-tag" id="headVer">-</span>
+        </div>
+        <div class="sub" id="headSub"></div>
+      </div>
+      <div class="head-right">
+        <div class="view-row">
+          <span>视图</span>
+          <div class="view-seg" id="viewSeg">
+            <button data-view="group" class="active">分组</button>
+            <button data-view="raw">原始差异</button>
+          </div>
+        </div>
+        <div class="export-row">
+          <span id="headChangeTotal">0 处变动</span>
+          <button class="export-btn" id="exportBtn">导出</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toolbar">
+      <div class="search-wrap">
+        <input id="searchInput" placeholder="搜索文件名、字段路径、对象名称或数值">
+      </div>
+
+      <button class="mini-btn" id="collapseAllBtn">全部收起</button>
+
+      <div class="dropdown" id="fileDropdown">
+        <button class="dd-trigger" id="ddTrigger">
+          <span id="ddLabel">全部文件</span>
+          <span class="caret"></span>
+        </button>
+        <div class="dd-menu" id="ddMenu"></div>
+      </div>
+
+      <div class="stats">
+        <span class="stat-pill add" id="pillAdd">+ 新增 0</span>
+        <span class="stat-pill del" id="pillDel">- 移除 0</span>
+        <span class="stat-pill mod" id="pillMod">~ 修改 0</span>
+      </div>
+    </div>
+
+    <div class="content" id="content">
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+      <div class="skeleton"></div>
+    </div>
+  </main>
+</div>
+
+<div class="modal-mask" id="tokenModal">
+  <div class="modal-card">
+    <div class="modal-title">GitHub Token</div>
+    <input class="modal-input" id="tokenInput" type="password" placeholder="粘贴 GitHub Token (ghp_... 或 github_pat_...)" autocomplete="off">
+    <div class="modal-foot">
+      <span class="modal-hint">仅保存在此浏览器中。</span>
+      <button class="modal-save" id="tokenSave">保存</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const OWNER = 'HGfds29';
+  const REPO  = 'offlimits-config';
+
+  let token = localStorage.getItem('gh_offlimits_token') || '';
+  const apiCache = new Map();
+  const rawCache = new Map();
+
+  const state = {
+    commits: [],
+    selectedCommit: null,
+    compareMode: false,
+    files: [],
+    view: 'group',
+    fileFilter: '__ALL__',
+    search: '',
+    allCollapsed: false,
+    fileCountCache: new Map()
+  };
+
+  const $ = s => document.querySelector(s);
+
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, c => ({ '&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;' }[c]));
+  }
+
+  function fmtDateTime(iso) {
+    if (!iso) return '';
+    const d = new Date(iso);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日 ${p(d.getHours())}:${p(d.getMinutes())} (UTC+8)`;
+  }
+
+  function prettyJson(val) {
+    try {
+      if (typeof val === 'string') {
+        const t = val.trim();
+        if ((t.startsWith('{') && t.endsWith('}')) || (t.startsWith('[') && t.endsWith(']'))) {
+          return JSON.stringify(JSON.parse(t), null, 2);
+        }
+        return val;
+      }
+      if (val === undefined) return 'undefined';
+      return JSON.stringify(val, null, 2);
+    } catch (_) {
+      return String(val);
+    }
+  }
+
+  async function api(path) {
+    if (apiCache.has(path)) return apiCache.get(path);
+    const headers = { Accept: 'application/vnd.github+json' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch('https://api.github.com' + path, { headers });
+    if (!res.ok) {
+      let msg = `HTTP ${res.status}`;
+      try { const j = await res.json(); if (j.message) msg += ' · ' + j.message; } catch (_) {}
+      const err = new Error(msg);
+      err.status = res.status;
+      throw err;
+    }
+    const data = await res.json();
+    apiCache.set(path, data);
+    return data;
+  }
+
+  async function fetchJsonAtRef(path, ref) {
+    const key = `${path}@${ref}`;
+    if (rawCache.has(key)) return rawCache.get(key);
+
+    async function tryParse(text) {
+      const t = text.replace(/^\uFEFF/, '').trim();
+      try {
+        return JSON.parse(t);
+      } catch (_) {
+        const cleaned = t
+          .replace(/\/\/[^\n]*/g, '')
+          .replace(/,\s*([}\]])/g, '$1');
+        return JSON.parse(cleaned);
+      }
+    }
+
+    try {
+      const rawUrl = `https://raw.githubusercontent.com/${OWNER}/${REPO}/${encodeURIComponent(ref)}/${path.split('/').map(encodeURIComponent).join('/')}`;
+      const res = await fetch(rawUrl, { cache: 'no-store' });
+      if (res.ok) {
+        const parsed = await tryParse(await res.text());
+        rawCache.set(key, parsed);
+        return parsed;
+      }
+    } catch (_) {}
+
+    try {
+      const headers = { Accept: 'application/vnd.github.raw' };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const encoded = path.split('/').map(encodeURIComponent).join('/');
+      const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/${encoded}?ref=${encodeURIComponent(ref)}`, { headers });
+      if (res.ok) {
+        const parsed = await tryParse(await res.text());
+        rawCache.set(key, parsed);
+        return parsed;
+      }
+    } catch (_) {}
+
+    rawCache.set(key, null);
+    return null;
+  }
+
+  function isPlainObject(v) {
+    return v !== null && typeof v === 'object' && !Array.isArray(v);
+  }
+
+  function deepEqual(a, b) {
+    return JSON.stringify(a) === JSON.stringify(b);
+  }
+
+  function extractItemMeta(obj) {
+    if (!isPlainObject(obj)) return { name: '', id: '' };
+    const name = obj.name ?? obj.Name ?? obj.title ?? obj.Title ?? obj.label ?? obj.Label ?? obj.questName ?? obj.templateName;
+    const id = obj.id ?? obj.Id ?? obj.templateId ?? obj.TemplateId ?? obj._id ?? obj.conditionId;
+    return {
+      name: name !== undefined && name !== null ? String(name) : '',
+      id: id !== undefined && id !== null ? String(id) : ''
+    };
+  }
+
+  function getItemLabel(obj, idx) {
+    const { name, id } = extractItemMeta(obj);
+    if (name) return name;
+    if (id) return id;
+    return `#${idx}`;
+  }
+
+  function stableItemKey(obj, idx) {
+    if (!isPlainObject(obj)) return `val:${JSON.stringify(obj)}`;
+    const id = obj.id ?? obj.Id ?? obj.templateId ?? obj.TemplateId ?? obj._id ?? obj.conditionId;
+    if (id !== undefined && id !== null) return `id:${id}`;
+    const name = obj.name ?? obj.Name ?? obj.title ?? obj.Title ?? obj.label ?? obj.Label;
+    if (name !== undefined && name !== null) return `name:${name}`;
+    return `json:${JSON.stringify(obj)}`;
+  }
+
+  function diffValue(oldVal, newVal, path, out) {
+    if (deepEqual(oldVal, newVal)) return;
+
+    if (oldVal === undefined) {
+      const meta = extractItemMeta(newVal);
+      out.push({ type: 'add', path, newVal, meta, label: meta.name || meta.id || '' });
+      return;
+    }
+    if (newVal === undefined) {
+      const meta = extractItemMeta(oldVal);
+      out.push({ type: 'del', path, oldVal, meta, label: meta.name || meta.id || '' });
+      return;
+    }
+
+    if (isPlainObject(oldVal) && isPlainObject(newVal)) {
+      const oldKeys = Object.keys(oldVal);
+      const newKeys = Object.keys(newVal);
+      const keySet = new Set([...oldKeys, ...newKeys]);
+      for (const k of keySet) {
+        const subPath = path ? `${path}.${k}` : k;
+        if (!(k in oldVal)) {
+          const meta = extractItemMeta(newVal[k]);
+          out.push({ type: 'add', path: subPath, newVal: newVal[k], meta, label: meta.name || meta.id || '' });
+        } else if (!(k in newVal)) {
+          const meta = extractItemMeta(oldVal[k]);
+          out.push({ type: 'del', path: subPath, oldVal: oldVal[k], meta, label: meta.name || meta.id || '' });
+        } else {
+          diffValue(oldVal[k], newVal[k], subPath, out);
+        }
+      }
+      return;
+    }
+
+    if (Array.isArray(oldVal) && Array.isArray(newVal)) {
+      const allPrimitive = oldVal.every(v => !v || typeof v !== 'object') &&
+                           newVal.every(v => !v || typeof v !== 'object');
+      if (allPrimitive) {
+        out.push({ type: 'mod', path, oldVal, newVal, meta: { name: '', id: '' }, label: '' });
+        return;
+      }
+
+      const oldMap = new Map();
+      oldVal.forEach((item, idx) => {
+        oldMap.set(stableItemKey(item, idx), { item, idx, used: false });
+      });
+
+      newVal.forEach((item, idx) => {
+        const key = stableItemKey(item, idx);
+        const label = getItemLabel(item, idx);
+        const meta = extractItemMeta(item);
+        const itemPath = `${path}[${label}]`;
+        const prev = oldMap.get(key);
+        if (prev) {
+          prev.used = true;
+          if (!deepEqual(prev.item, item)) {
+            if (isPlainObject(prev.item) && isPlainObject(item)) {
+              // 递归比较同一数组条目内部字段，避免整块替换看不清
+              diffValue(prev.item, item, itemPath, out);
+            } else {
+              out.push({ type: 'mod', path: itemPath, oldVal: prev.item, newVal: item, meta, label });
+            }
+          }
+        } else {
+          out.push({ type: 'add', path: itemPath, newVal: item, meta, label });
+        }
+      });
+
+      oldVal.forEach((item, idx) => {
+        const key = stableItemKey(item, idx);
+        const prev = oldMap.get(key);
+        if (prev && prev.used) return;
+        const label = getItemLabel(item, idx);
+        const meta = extractItemMeta(item);
+        out.push({ type: 'del', path: `${path}[${label}]`, oldVal: item, meta, label });
+      });
+      return;
+    }
+
+    out.push({ type: 'mod', path, oldVal, newVal, meta: { name: '', id: '' }, label: '' });
+  }
+
+  function diffJsonObjects(oldObj, newObj) {
+    const out = [];
+    diffValue(oldObj ?? {}, newObj ?? {}, '', out);
+    return out.filter(c => {
+      const p = (c.path || '').trim();
+      if (!p) return false;
+      // 过滤孤立花括号/方括号解析产物
+      if (/^[{}\[\],\s]+$/.test(p)) return false;
+      return true;
+    });
+  }
+
+  // 非 JSON 或解析失败时的补丁块合并，避免把单独 { 当成删除
+  function parsePatchBlocks(f) {
+    const lines = (f.patch || '').split('\n');
+    const blocks = [];
+    let curType = null, curLines = [], curStart = 0;
+
+    function flush() {
+      if (!curType || !curLines.length) return;
+      const raw = curLines.join('\n').trim();
+      if (raw && !/^[{}\[\],;\s]*$/.test(raw)) {
+        blocks.push({
+          type: curType,
+          path: `${f.filename} (第 ${curStart} 行附近)`,
+          oldVal: curType === 'del' ? raw : undefined,
+          newVal: curType === 'add' ? raw : undefined,
+          meta: { name: '', id: '' },
+          label: ''
+        });
+      }
+      curType = null;
+      curLines = [];
+    }
+
+    let lineNo = 0;
+    for (const line of lines) {
+      if (line.startsWith('@@')) {
+        const m = line.match(/\+(\d+)/);
+        lineNo = m ? Number(m[1]) : lineNo + 1;
+        flush();
+        continue;
+      }
+      if (line.startsWith('+') && !line.startsWith('+++')) {
+        const content = line.slice(1);
+        if (curType !== 'add') flush();
+        if (!curType) curStart = lineNo;
+        curType = 'add';
+        curLines.push(content);
+        lineNo++;
+      } else if (line.startsWith('-') && !line.startsWith('---')) {
+        const content = line.slice(1);
+        if (curType !== 'del') flush();
+        if (!curType) curStart = lineNo;
+        curType = 'del';
+        curLines.push(content);
+      } else {
+        flush();
+        if (!line.startsWith('\\')) lineNo++;
+      }
+    }
+    flush();
+
+    if (!blocks.length) {
+      blocks.push({
+        type: f.status === 'removed' ? 'del' : 'add',
+        path: f.filename,
+        oldVal: f.status === 'removed' ? '文件已删除' : undefined,
+        newVal: f.status !== 'removed' ? '文件新增或内容变化' : undefined,
+        meta: { name: '', id: '' },
+        label: ''
+      });
+    }
+    return blocks;
+  }
+
+  async function buildFilesDiff(rawFiles, oldRef, newRef) {
+    const files = rawFiles.map(f => ({
+      filename: f.filename,
+      previousFilename: f.previous_filename || null,
+      status: f.status || 'modified',
+      additions: f.additions ?? 0,
+      deletions: f.deletions ?? 0,
+      patch: f.patch || '',
+      changes: null
+    }));
+
+    await Promise.all(files.map(async f => {
+      if (f.filename.toLowerCase().endsWith('.json') && (f.additions + f.deletions) < 6000) {
+        try {
+          let oldObj = null, newObj = null;
+          if (f.status !== 'added' && oldRef) {
+            oldObj = await fetchJsonAtRef(f.previousFilename || f.filename, oldRef);
+          }
+          if (f.status !== 'removed' && newRef) {
+            newObj = await fetchJsonAtRef(f.filename, newRef);
+          }
+          if (oldObj !== null || newObj !== null) {
+            f.changes = diffJsonObjects(oldObj, newObj);
+          }
+        } catch (_) {}
+      }
+      if (!f.changes) {
+        f.changes = parsePatchBlocks(f);
+      }
+    }));
+
+    return files;
+  }
+
+  function extractVersion(commit, files) {
+    const msg = commit?.commit?.message?.split('\n')[0] || '';
+    const verFile = files.find(f => /version\.json$/i.test(f.filename));
+    if (verFile && verFile.changes && verFile.changes.length) {
+      const c = verFile.changes[0];
+      const val = c.newVal ?? c.oldVal;
+      if (typeof val === 'string' && val.length < 32) return `版本 ${val}`;
+      if (typeof val === 'number') return `版本 ${val}`;
+    }
+    if (msg) return msg;
+    return `版本 ${commit.sha.slice(0, 7)}`;
+  }
+
+  function getFilteredFiles() {
+    const q = state.search.trim().toLowerCase();
+    return state.files.filter(f => {
+      if (state.fileFilter !== '__ALL__' && f.filename !== state.fileFilter) return false;
+      if (!q) return true;
+      const hay = [
+        f.filename,
+        f.patch,
+        ...(f.changes || []).flatMap(c => [
+          c.path,
+          c.label || '',
+          c.meta?.name || '',
+          c.meta?.id || '',
+          String(c.oldVal ?? ''),
+          String(c.newVal ?? '')
+        ])
+      ].join('\n').toLowerCase();
+      return hay.includes(q);
+    });
+  }
+
+  // 把路径拆成：banner（数组/顶层路径） + groupName（条目名） + groupId + subPath
+  function parsePathHierarchy(c, filename) {
+    const p = c.path || '';
+    const firstBracket = p.indexOf('[');
+    if (firstBracket > 0) {
+      const banner = p.slice(0, firstBracket) || filename;
+      const closeBracket = p.indexOf(']', firstBracket);
+      if (closeBracket > firstBracket) {
+        const itemName = p.slice(firstBracket + 1, closeBracket);
+        const rest = p.slice(closeBracket + 1).replace(/^\./, '');
+        let subPath = rest || '(条目属性)';
+        const groupId = c.meta?.id || '';
+        return {
+          banner,
+          groupName: itemName || groupId || '条目',
+          groupId,
+          subPath
+        };
+      }
+    }
+    const parts = p.split('.');
+    const banner = parts.length > 1 ? parts[0] : (filename || '配置');
+    return {
+      banner,
+      groupName: parts.length > 1 ? parts.slice(1).join('.') : p || filename,
+      groupId: '',
+      subPath: ''
+    };
+  }
+
+  function updateHeaderAndStats() {
+    const filtered = getFilteredFiles();
+    let add = 0, del = 0, mod = 0;
+    filtered.forEach(f => (f.changes || []).forEach(c => {
+      if (c.type === 'add') add++;
+      else if (c.type === 'del') del++;
+      else mod++;
+    }));
+
+    const pillAdd = $('#pillAdd'), pillDel = $('#pillDel'), pillMod = $('#pillMod');
+    const prev = { a: pillAdd.textContent, d: pillDel.textContent, m: pillMod.textContent };
+    pillAdd.textContent = `+ 新增 ${add}`;
+    pillDel.textContent = `- 移除 ${del}`;
+    pillMod.textContent = `~ 修改 ${mod}`;
+    if (prev.a !== pillAdd.textContent) { pillAdd.classList.remove('bump'); void pillAdd.offsetWidth; pillAdd.classList.add('bump'); }
+    if (prev.d !== pillDel.textContent) { pillDel.classList.remove('bump'); void pillDel.offsetWidth; pillDel.classList.add('bump'); }
+    if (prev.m !== pillMod.textContent) { pillMod.classList.remove('bump'); void pillMod.offsetWidth; pillMod.classList.add('bump'); }
+
+    const total = filtered.reduce((s, f) => s + (f.changes ? f.changes.length : 0), 0);
+    $('#headChangeTotal').textContent = `${total} 处变动`;
+
+    const menu = $('#ddMenu');
+    const items = [`<div class="dd-opt ${state.fileFilter === '__ALL__' ? 'active' : ''}" data-file="__ALL__">全部文件</div>`];
+    state.files.forEach(f => {
+      const cnt = (f.changes || []).length;
+      items.push(`<div class="dd-opt ${state.fileFilter === f.filename ? 'active' : ''}" data-file="${esc(f.filename)}">${esc(f.filename)} (${cnt})</div>`);
+    });
+    menu.innerHTML = items.join('');
+    $('#ddLabel').textContent = state.fileFilter === '__ALL__' ? '全部文件' : state.fileFilter;
+
+    menu.querySelectorAll('.dd-opt').forEach(opt => {
+      opt.addEventListener('click', () => {
+        state.fileFilter = opt.dataset.file;
+        $('#fileDropdown').classList.remove('open');
+        renderMain();
+      });
+    });
+  }
+
+  function renderChangeItem(c, idx) {
+    const label = c.type === 'add' ? '新增' : c.type === 'del' ? '移除' : '修改';
+    const { subPath } = parsePathHierarchy(c, '');
+    const displayPath = subPath || c.path || '(根)';
+    const idBadge = c.meta?.id && !displayPath.includes(c.meta.id)
+      ? `<span class="change-label">${esc(c.meta.id)}</span>`
+      : '';
+
+    let body = '';
+    if (c.type === 'add') {
+      body = `
+        <div class="value-caption">新增内容</div>
+        <div class="json-block add">${esc(prettyJson(c.newVal))}</div>
+      `;
+    } else if (c.type === 'del') {
+      body = `
+        <div class="value-caption">被移除内容</div>
+        <div class="json-block del">${esc(prettyJson(c.oldVal))}</div>
+      `;
+    } else {
+      body = `
+        <div class="value-caption">旧值 → 新值</div>
+        <div class="json-block old">${esc(prettyJson(c.oldVal))}</div>
+        <div class="json-block new">${esc(prettyJson(c.newVal))}</div>
+      `;
+    }
+
+    return `
+      <div class="change-item ${c.type}" style="animation-delay:${Math.min(idx, 12) * 14}ms">
+        <div class="change-top">
+          <span class="type-tag ${c.type}">${label}</span>
+          <span class="change-path">${esc(displayPath)}</span>
+          ${idBadge}
+        </div>
+        ${body}
+      </div>
+    `;
+  }
+
+  function renderRawPatch(file) {
+    if (!file.patch) {
+      return '<pre class="raw-diff"><span class="ctx">（无 patch 文本：二进制文件或超出 API 限制）</span></pre>';
+    }
+    const html = file.patch.split('\n').map(line => {
+      let cls = 'ctx';
+      if (line.startsWith('@@')) cls = 'hunk';
+      else if (line.startsWith('+') && !line.startsWith('+++')) cls = 'plus';
+      else if (line.startsWith('-') && !line.startsWith('---')) cls = 'minus';
+      return `<span class="${cls}">${esc(line)}</span>`;
+    }).join('\n');
+    return `<pre class="raw-diff">${html}</pre>`;
+  }
+
+  function groupChangesByHierarchy(file) {
+    const bannerMap = new Map();
+    (file.changes || []).forEach(c => {
+      const h = parsePathHierarchy(c, file.filename);
+      if (!bannerMap.has(h.banner)) {
+        bannerMap.set(h.banner, new Map());
+      }
+      const groupMap = bannerMap.get(h.banner);
+      const key = `${h.groupName}::${h.groupId}`;
+      if (!groupMap.has(key)) {
+        groupMap.set(key, {
+          name: h.groupName,
+          id: h.groupId,
+          changes: []
+        });
+      }
+      groupMap.get(key).changes.push(c);
+    });
+    return bannerMap;
+  }
+
+  function renderMain() {
+    updateHeaderAndStats();
+    const filtered = getFilteredFiles();
+    const container = $('#content');
+
+    if (!filtered.length) {
+      container.innerHTML = '<div class="empty">没有匹配的变动记录</div>';
+      return;
+    }
+
+    if (state.view === 'raw') {
+      container.innerHTML = filtered.map((f, i) => `
+        <div class="file-block ${state.allCollapsed ? 'collapsed' : ''}" style="--i:${i}">
+          <div class="file-banner">
+            <span class="tri"></span>
+            <span class="file-tag">文件</span>
+            <span>${esc(f.filename)}</span>
+            <span class="file-count">+${f.additions} -${f.deletions}</span>
+          </div>
+          <div class="collapsible">
+            <div class="collapsible-inner">${renderRawPatch(f)}</div>
+          </div>
+        </div>
+      `).join('');
+      bindCollapseEvents();
+      return;
+    }
+
+    container.innerHTML = filtered.map((f, fi) => {
+      const bannerMap = groupChangesByHierarchy(f);
+      const bannerBlocks = [...bannerMap.entries()].map(([banner, groupMap]) => {
+        const groups = [...groupMap.values()];
+        const groupHtml = groups.map(g => {
+          let a = 0, d = 0, m = 0;
+          g.changes.forEach(c => c.type === 'add' ? a++ : c.type === 'del' ? d++ : m++);
+          const bubbles = [
+            a ? `<span class="bubble add">+${a}</span>` : '',
+            d ? `<span class="bubble del">-${d}</span>` : '',
+            m ? `<span class="bubble mod">~${m}</span>` : ''
+          ].join('');
+          const openCls = state.allCollapsed ? '' : 'open';
+          return `
+            <div class="entity-group ${openCls}">
+              <div class="entity-head">
+                <span class="tri"></span>
+                <span class="entity-name">${esc(g.name)}</span>
+                ${g.id ? `<span class="entity-id">${esc(g.id)}</span>` : ''}
+                <div class="entity-badges">${bubbles}</div>
+              </div>
+              <div class="entity-body collapsible">
+                <div class="collapsible-inner">
+                  ${g.changes.map((c, ci) => renderChangeItem(c, ci)).join('')}
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        const blockCollapsed = state.allCollapsed ? 'collapsed' : '';
+        const changeCnt = groups.reduce((s, g) => s + g.changes.length, 0);
+        return `
+          <div class="file-block ${blockCollapsed}">
+            <div class="file-banner">
+              <span class="tri"></span>
+              <span class="file-tag">${esc(f.filename)}</span>
+              <span>${esc(banner)}</span>
+              <span class="file-count">${changeCnt} 处变动</span>
+            </div>
+            <div class="collapsible">
+              <div class="collapsible-inner">
+                ${groupHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `<div class="file-wrap" style="--i:${fi}">${bannerBlocks}</div>`;
+    }).join('');
+
+    bindCollapseEvents();
+  }
+
+  function bindCollapseEvents() {
+    document.querySelectorAll('.file-block > .file-banner').forEach(banner => {
+      banner.addEventListener('click', () => {
+        const block = banner.parentElement;
+        block.classList.toggle('collapsed');
+      });
+    });
+
+    document.querySelectorAll('.entity-head').forEach(head => {
+      head.addEventListener('click', () => {
+        head.parentElement.classList.toggle('open');
+      });
+    });
+  }
+
+  function renderTimeline() {
+    const el = $('#timeline');
+    $('#commitCount').textContent = state.commits.length ? `${state.commits.length} 条` : '0 条';
+    if (!state.commits.length) {
+      el.innerHTML = '<div class="empty">暂无提交</div>';
+      return;
+    }
+    el.innerHTML = state.commits.map((c, idx) => {
+      const active = !state.compareMode && state.selectedCommit?.sha === c.sha ? 'active' : '';
+      const msg = c.commit.message.split('\n')[0];
+      const date = fmtDateTime(c.commit.author.date);
+      const cached = state.fileCountCache.get(c.sha);
+      const countText = cached ? `${cached.files} 文件 · ${cached.changes} 处` : '';
+      return `
+        <div class="c-item ${active}" data-sha="${c.sha}" style="--i:${idx}">
+          <div class="c-top">
+            <span class="c-num">#${state.commits.length - idx}</span>
+            <span>${esc(date)}</span>
+          </div>
+          <div class="c-title">${esc(msg || c.sha.slice(0, 7))}</div>
+          <div class="c-sub">
+            <span class="c-sha">${esc(c.sha.slice(0, 7))}</span>
+            ${countText ? `<span>· ${esc(countText)}</span>` : ''}
+            ${idx === 0 ? '<span class="c-dot"></span>' : ''}
+          </div>
+        </div>
+      `;
+    }).join('');
+
+    el.querySelectorAll('.c-item').forEach(item => {
+      item.addEventListener('click', async () => {
+        const c = state.commits.find(x => x.sha === item.dataset.sha);
+        if (!c) return;
+        state.compareMode = false;
+        state.selectedCommit = c;
+        state.fileFilter = '__ALL__';
+        renderTimeline();
+        await loadCommit(c);
+      });
+    });
+  }
+
+  function setHeadTitle(dateText, verText, subItems = []) {
+    $('#headDate').textContent = dateText;
+    const verEl = $('#headVer');
+    verEl.textContent = verText;
+    verEl.classList.remove('bump');
+    void verEl.offsetWidth;
+    verEl.classList.add('bump');
+    $('#headSub').innerHTML = subItems.map(s => `<span>${esc(s)}</span>`).join('');
+  }
+
+  async function loadCommit(commit) {
+    $('#content').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    setHeadTitle(fmtDateTime(commit.commit.author.date), commit.commit.message.split('\n')[0] || commit.sha.slice(0, 7), [
+      `提交 ${commit.sha.slice(0, 7)}`,
+      commit.commit.author.name || '未知作者'
+    ]);
+
+    try {
+      const detail = await api(`/repos/${OWNER}/${REPO}/commits/${commit.sha}`);
+      const parentSha = commit.parents?.[0]?.sha || null;
+      const files = await buildFilesDiff(detail.files || [], parentSha, commit.sha);
+      state.files = files;
+      state.fileFilter = '__ALL__';
+      state.allCollapsed = false;
+      $('#collapseAllBtn').textContent = '全部收起';
+
+      const totalChanges = files.reduce((s, f) => s + (f.changes || []).length, 0);
+      state.fileCountCache.set(commit.sha, { files: files.length, changes: totalChanges });
+
+      setHeadTitle(
+        fmtDateTime(commit.commit.author.date),
+        extractVersion(commit, files),
+        [
+          `SHA ${commit.sha.slice(0, 7)}`,
+          commit.commit.author.name || '未知作者',
+          `${files.length} 个文件`,
+          `${totalChanges} 处变动`
+        ]
+      );
+      renderTimeline();
+      renderMain();
+    } catch (err) {
+      $('#content').innerHTML = `<div class="empty">读取失败：${esc(err.message)}</div>`;
+    }
+  }
+
+  async function loadCompare(base, head) {
+    state.compareMode = true;
+    state.selectedCommit = null;
+    $('#content').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    setHeadTitle(`${base} → ${head}`, '版本对比', [`base ${base}`, `head ${head}`]);
+
+    try {
+      const data = await api(`/repos/${OWNER}/${REPO}/compare/${encodeURIComponent(base)}...${encodeURIComponent(head)}`);
+      const mergeBase = data.merge_base_commit?.sha || base;
+      const files = await buildFilesDiff(data.files || [], mergeBase, head);
+      state.files = files;
+      state.fileFilter = '__ALL__';
+      state.allCollapsed = false;
+      $('#collapseAllBtn').textContent = '全部收起';
+
+      const totalChanges = files.reduce((s, f) => s + (f.changes || []).length, 0);
+      setHeadTitle(
+        `${base} → ${head}`,
+        `${data.ahead_by} ahead`,
+        [
+          `${files.length} 个文件`,
+          `${totalChanges} 处变动`,
+          `${data.commits?.length || 0} 次提交`
+        ]
+      );
+      renderTimeline();
+      renderMain();
+    } catch (err) {
+      $('#content').innerHTML = `<div class="empty">对比失败：${esc(err.message)}</div>`;
+    }
+  }
+
+  async function loadCommits() {
+    $('#timeline').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    try {
+      const commits = await api(`/repos/${OWNER}/${REPO}/commits?per_page=40`);
+      state.commits = commits;
+      state.compareMode = false;
+      renderTimeline();
+      if (commits.length) {
+        state.selectedCommit = commits[0];
+        await loadCommit(commits[0]);
+      } else {
+        $('#content').innerHTML = '<div class="empty">仓库暂无提交</div>';
+      }
+    } catch (err) {
+      $('#timeline').innerHTML = `<div class="empty">加载失败：${esc(err.message)}</div>`;
+      $('#content').innerHTML = `<div class="empty">无法读取 GitHub API：${esc(err.message)}<br>点击右上角 Token 填入只读 Token 可解除限流。</div>`;
+    }
+  }
+
+  $('#viewSeg').addEventListener('click', e => {
+    const btn = e.target.closest('button[data-view]');
+    if (!btn) return;
+    state.view = btn.dataset.view;
+    document.querySelectorAll('#viewSeg button').forEach(b => b.classList.toggle('active', b === btn));
+    renderMain();
+  });
+
+  $('#collapseAllBtn').addEventListener('click', () => {
+    state.allCollapsed = !state.allCollapsed;
+    $('#collapseAllBtn').textContent = state.allCollapsed ? '全部展开' : '全部收起';
+
+    document.querySelectorAll('.file-block').forEach(block => {
+      block.classList.toggle('collapsed', state.allCollapsed);
+    });
+    document.querySelectorAll('.entity-group').forEach(group => {
+      group.classList.toggle('open', !state.allCollapsed);
+    });
+  });
+
+  $('#searchInput').addEventListener('input', e => {
+    state.search = e.target.value;
+    renderMain();
+  });
+
+  $('#ddTrigger').addEventListener('click', e => {
+    e.stopPropagation();
+    $('#fileDropdown').classList.toggle('open');
+  });
+  document.addEventListener('click', () => $('#fileDropdown').classList.remove('open'));
+
+  $('#exportBtn').addEventListener('click', () => {
+    const filtered = getFilteredFiles().map(f => ({
+      file: f.filename,
+      status: f.status,
+      additions: f.additions,
+      deletions: f.deletions,
+      changes: f.changes
+    }));
+    const blob = new Blob([JSON.stringify({
+      repo: `${OWNER}/${REPO}`,
+      date: $('#headDate').textContent,
+      version: $('#headVer').textContent,
+      files: filtered
+    }, null, 2)], { type: 'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = `offlimits-config-${Date.now()}.json`;
+    a.click();
+    URL.revokeObjectURL(a.href);
+  });
+
+  $('#compareToggle').addEventListener('click', () => {
+    const drawer = $('#compareDrawer');
+    const btn = $('#compareToggle');
+    drawer.classList.toggle('show');
+    btn.classList.toggle('active', drawer.classList.contains('show'));
+    if (drawer.classList.contains('show') && !$('#headInput').value) {
+      $('#headInput').value = state.commits[0]?.sha.slice(0, 7) || 'main';
+      setTimeout(() => $('#baseInput').focus(), 240);
+    }
+  });
+
+  $('#compareGo').addEventListener('click', () => {
+    const base = $('#baseInput').value.trim();
+    const head = $('#headInput').value.trim();
+    if (!base || !head) return;
+    loadCompare(base, head);
+  });
+
+  function openTokenModal() {
+    $('#tokenInput').value = token;
+    $('#tokenModal').classList.add('open');
+    setTimeout(() => $('#tokenInput').focus(), 120);
+  }
+  function closeTokenModal() {
+    $('#tokenModal').classList.remove('open');
+  }
+
+  $('#tokenBtn').addEventListener('click', openTokenModal);
+  $('#tokenModal').addEventListener('click', e => {
+    if (e.target === $('#tokenModal')) closeTokenModal();
+  });
+  $('#tokenSave').addEventListener('click', () => {
+    token = $('#tokenInput').value.trim();
+    if (token) localStorage.setItem('gh_offlimits_token', token);
+    else localStorage.removeItem('gh_offlimits_token');
+    apiCache.clear();
+    rawCache.clear();
+    closeTokenModal();
+    loadCommits();
+  });
+
+  $('#refreshBtn').addEventListener('click', () => {
+    const btn = $('#refreshBtn');
+    btn.classList.remove('spinning');
+    void btn.offsetWidth;
+    btn.classList.add('spinning');
+    setTimeout(() => btn.classList.remove('spinning'), 700);
+    apiCache.clear();
+    rawCache.clear();
+    loadCommits();
+  });
+
+  loadCommits();
+})();
+</script>
+</body>
+</html>
