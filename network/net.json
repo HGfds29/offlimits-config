@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "base": "https://raw.githubusercontent.com/HGfds29/offlimits-config/refs/heads/main/",
+  "endpoints": {
+    "version": "version.json",
+    "movement": "mobile_configuration/mobile.json"
+  },
+  "timeout": {
+    "http": 8.0,
+    "guard": 10.0
+  },
+  "cache_dir": "user://config_cache",
+  "_notes": {
+    "base": "下面 endpoints 的相对路径都拼在这个前缀后面",
+    "timeout.http": "HTTPRequest.timeout，引擎层超时",
+    "timeout.guard": "脚本层兜底，必须大于 http，防 request_completed 永不返回",
+    "cache_dir": "导出后实际落在 %APPDATA%/Godot/app_userdata/Off Limits/config_cache/",
+    "bootstrap": "本文件必须留在本地。若把地址也放远端，就成了自举死循环"
+  }
+}

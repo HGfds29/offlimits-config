@@ -1,0 +1,14 @@
+{
+  "schema_version": 1,
+  "node": "res://scenes/ui/hud.tscn",
+  "hud": {
+    "fade_speed": 6.0,
+    "warn_ratio": 0.3,
+    "flash_time": 0.3
+  },
+  "_units": {
+    "fade_speed": "1/s（指数淡入淡出系数，越大越干脆）",
+    "warn_ratio": "0~1，体力比例阈值，必须与 player 的冲刺锁定线 30% 保持一致",
+    "flash_time": "秒（体力不足被拒时闪红时长）"
+  }
+}
