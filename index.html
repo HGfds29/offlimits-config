@@ -59,6 +59,142 @@
     0% { background-position: -420px 0; }
     100% { background-position: 420px 0; }
   }
+  @keyframes pulseDot {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(88,166,255,.45); }
+    50% { box-shadow: 0 0 0 5px rgba(88,166,255,0); }
+  }
+
+  /* 顶部栏 */
+  .repo-bar {
+    height: 46px;
+    flex-shrink: 0;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px;
+  }
+  .repo-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 700;
+    font-size: 13.5px;
+    white-space: nowrap;
+  }
+  .repo-brand .dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--blue);
+    animation: pulseDot 2.2s ease-in-out infinite;
+  }
+  .repo-brand .sub { color: var(--muted); font-weight: 400; }
+  .bar-spacer { flex: 1; }
+
+  .bar-btn {
+    height: 30px;
+    padding: 0 11px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--text-2);
+    cursor: pointer;
+    font-size: 12px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: color .18s var(--ease), border-color .18s var(--ease),
+                background .18s var(--ease), transform .12s var(--ease);
+  }
+  .bar-btn:hover { color: var(--text); border-color: var(--line-2); background: var(--panel-3); }
+  .bar-btn:active { transform: scale(.96); }
+  .bar-btn.active { color: var(--blue); border-color: var(--blue-line); background: var(--blue-bg); }
+  .bar-btn .rot { display: inline-block; }
+  .bar-btn.spinning .rot { animation: spin .7s linear; }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--dim);
+    flex-shrink: 0;
+    transition: background .2s var(--ease), box-shadow .2s var(--ease);
+  }
+  .status-dot.ok { background: var(--green); box-shadow: 0 0 0 2px rgba(70,196,109,.18); }
+  .status-dot.warn { background: var(--amber); box-shadow: 0 0 0 2px rgba(224,168,46,.18); }
+  .status-dot.bad { background: var(--red); box-shadow: 0 0 0 2px rgba(255,107,99,.2); }
+
+  /* 服务器稳定性面板 */
+  .uptime-panel {
+    position: fixed;
+    top: 54px;
+    right: 14px;
+    width: 400px;
+    max-width: calc(100vw - 28px);
+    max-height: 72vh;
+    overflow-y: auto;
+    background: #131a24;
+    border: 1px solid var(--line-2);
+    border-radius: 10px;
+    padding: 14px;
+    z-index: 120;
+    box-shadow: 0 18px 48px rgba(0,0,0,.55);
+    opacity: 0;
+    transform: translateY(-6px) scale(.98);
+    pointer-events: none;
+    transition: opacity .2s var(--ease), transform .2s var(--ease);
+  }
+  .uptime-panel.open { opacity: 1; transform: none; pointer-events: auto; }
+  .up-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 700;
+    color: #e6eef8;
+    margin-bottom: 10px;
+  }
+  .up-updated { font-family: var(--mono); font-size: 10.5px; font-weight: 400; color: var(--muted); }
+  .up-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 3px 0;
+  }
+  .up-row b { font-family: var(--mono); font-size: 12px; color: var(--text); font-weight: 600; }
+  .up-strip { display: flex; gap: 2px; margin: 10px 0 5px; }
+  .up-cell { flex: 1; height: 16px; border-radius: 2px; background: #16202d; }
+  .up-cell.ok { background: #1f7a45; }
+  .up-cell.warn { background: var(--amber); }
+  .up-cell.bad { background: var(--red); }
+  .up-legend {
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--dim);
+    margin-bottom: 10px;
+  }
+  .up-title { font-size: 11.5px; font-weight: 700; color: var(--text-2); margin: 4px 0 7px; }
+  .up-outage {
+    padding: 6px 9px;
+    border-radius: 5px;
+    border-left: 3px solid var(--amber);
+    background: rgba(224,168,46,.07);
+    font-family: var(--mono);
+    font-size: 11px;
+    color: #d7c49a;
+    line-height: 1.55;
+    margin-bottom: 6px;
+  }
+  .up-outage.bad {
+    border-left-color: var(--red);
+    background: rgba(255,107,99,.07);
+    color: #f2b3ae;
+  }
+  .up-empty { font-size: 12px; color: var(--muted); line-height: 1.65; }
   /* 版本对比抽屉 */
   .compare-drawer {
     max-height: 0;
@@ -617,6 +753,17 @@
 
   /* 路径分组视图：按顶层路径 + 条目分组 */
   .file-wrap { animation: slideUp .24s var(--ease) both; animation-delay: calc(min(var(--i, 0), 10) * 20ms); }
+  .path-label {
+    padding: 6px 14px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: #8cb4df;
+    background: #0e141d;
+    border-top: 1px solid #192330;
+    border-bottom: 1px solid #192330;
+    word-break: break-all;
+  }
+  .path-label:first-child { border-top: 0; }
   .entity-group { border-bottom: 1px solid #192330; }
   .entity-group:last-child { border-bottom: 0; }
 
@@ -803,6 +950,31 @@
 </head>
 <body>
 
+<div class="repo-bar">
+  <div class="repo-brand">
+    <span class="dot"></span>
+    <span class="sub">配置变动</span>
+    HGfds29 / offlimits-config
+    <a href="https://github.com/HGfds29/offlimits-config" target="_blank" rel="noopener" style="font-size:11px;font-weight:400;">↗</a>
+  </div>
+  <div class="bar-spacer"></div>
+  <button class="bar-btn" id="uptimeBtn">
+    <span class="status-dot" id="uptimeDot"></span>
+    <span id="uptimeLabel">服务器</span>
+  </button>
+  <button class="bar-btn" id="compareToggle">版本对比</button>
+  <button class="bar-btn" id="tokenBtn">Token</button>
+  <button class="bar-btn" id="refreshBtn"><span class="rot">↻</span> 刷新</button>
+</div>
+
+<div class="uptime-panel" id="uptimePanel">
+  <div class="up-head">
+    <span>GitHub 服务稳定性</span>
+    <span class="up-updated" id="upUpdated">-</span>
+  </div>
+  <div id="upBody"><div class="up-empty">正在读取探测历史…</div></div>
+</div>
+
 <div class="compare-drawer" id="compareDrawer">
   <label>base</label>
   <select id="baseSelect"></select>
@@ -867,9 +1039,6 @@
         <span class="stat-pill del" id="pillDel">- 移除 0</span>
         <span class="stat-pill mod" id="pillMod">~ 修改 0</span>
       </div>
-      <button class="mini-btn" id="compareToggle">版本对比</button>
-      <button class="mini-btn" id="tokenBtn">Token</button>
-      <button class="mini-btn" id="refreshBtn"><span class="rot">↻</span> 刷新</button>
     </div>
 
     <div class="content" id="content">
@@ -1680,8 +1849,17 @@
     return stats;
   }
 
+  // 从提交信息中解析 game 版本号，如 "12/15server9-beta {game0.1.0}" → 0.1.0
+  function parseGameVersion(message) {
+    if (!message) return '';
+    const m = String(message).match(/game[\s_\-]*v?(\d+\.\d+(?:\.\d+)?)/i);
+    return m ? m[1] : '';
+  }
+
   function extractVersion(commit, files) {
     const msg = commit?.commit?.message?.split('\n')[0] || '';
+    const gameVer = parseGameVersion(msg);
+    if (gameVer) return `版本 ${gameVer}`;
     const verFile = files.find(f => /version\.json$/i.test(f.filename));
     if (verFile && verFile.zones?.length) {
       const first = verFile.zones.find(z => /schema_version|version/i.test(z.key) && (z.newVal !== undefined || z.oldVal !== undefined));
@@ -1877,6 +2055,10 @@
   // 把路径拆成：banner（数组/顶层路径） + groupName（条目名） + groupId + subPath
   function parsePathHierarchy(node, filename) {
     const p = node.path || '';
+    // 路径就是文件本身（如二进制文件、整文件变更）时，按文件粒度归组
+    if (p === filename) {
+      return { banner: filename, groupName: filename, groupId: node.meta?.id || '', subPath: '' };
+    }
     const firstBracket = p.indexOf('[');
     if (firstBracket > 0) {
       const closeBracket = p.indexOf(']', firstBracket);
@@ -1949,10 +2131,12 @@
 
   function renderPathFile(fi, file) {
     const tagCls = /^[A-Z0-9]+$/.test(file.formatLabel || '') ? file.formatLabel : 'TEXT';
+    const stats = countFileStats(file);
+    const total = stats.add + stats.del + stats.mod;
     const bannerMap = groupChangesByHierarchy(file);
-    const blocks = [...bannerMap.entries()].map(([banner, groupMap]) => {
+
+    const groupsHtml = [...bannerMap.entries()].map(([banner, groupMap]) => {
       const groups = [...groupMap.values()];
-      const changeCnt = groups.reduce((s, g) => s + g.nodes.length, 0);
       const groupHtml = groups.map(g => {
         let a = 0, d = 0, m = 0;
         g.nodes.forEach(({ node }) => node.type === 'add' ? a++ : node.type === 'del' ? d++ : m++);
@@ -1975,23 +2159,26 @@
           </div>
         `;
       }).join('');
+      const pathLabel = banner && banner !== file.filename
+        ? `<div class="path-label">${esc(banner)}</div>` : '';
+      return pathLabel + groupHtml;
+    }).join('');
 
-      return `
+    return `
+      <div class="file-wrap" style="--i:${fi}">
         <div class="file-block ${state.allCollapsed ? 'collapsed' : ''}">
           <div class="file-banner">
             <span class="tri"></span>
             <span class="file-tag ${esc(tagCls)}">${esc(file.formatLabel || file.format.toUpperCase())}</span>
-            <span>${esc(banner)}</span>
-            <span class="file-count">${changeCnt} 处变动</span>
+            <span>${esc(file.filename)}</span>
+            <span class="file-count">${total} 处变动 · +${file.additions} -${file.deletions}</span>
           </div>
           <div class="collapsible">
-            <div class="collapsible-inner">${groupHtml}</div>
+            <div class="collapsible-inner">${groupsHtml}</div>
           </div>
         </div>
-      `;
-    }).join('');
-
-    return `<div class="file-wrap" style="--i:${fi}">${blocks}</div>`;
+      </div>
+    `;
   }
 
   function renderRawPatch(file) {
@@ -2355,6 +2542,138 @@
     contentCache.clear();
     loadCommits();
   });
+
+  // ===== GitHub 服务稳定性：读取 uptime-status 分支由 Actions 定时写入的探测历史 =====
+  const UPTIME_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/uptime-status/status/uptime.json`;
+  const UPTIME_STEP = 600;          // 探测间隔（秒），与 workflow cron 对应
+  const UPTIME_WINDOW_H = 168;      // 展示窗口：7 天
+
+  const codeOk = c => c >= 200 && c < 400;
+  const stamp = ts => {
+    const d = new Date(ts * 1000);
+    const p = n => String(n).padStart(2, '0');
+    return `${d.getMonth() + 1}/${d.getDate()} ${p(d.getHours())}:${p(d.getMinutes())}`;
+  };
+
+  function sampleState(s) {
+    const api = s[1], raw = s[3];
+    if (api === 0 || raw === 0 || api >= 500 || raw >= 500) return 'bad';
+    if (!codeOk(api) || !codeOk(raw)) return 'warn';
+    return 'ok';
+  }
+
+  function setUptimeBadge(state, text) {
+    $('#uptimeDot').className = 'status-dot ' + state;
+    $('#uptimeLabel').textContent = text;
+  }
+
+  function buildOutages(samples) {
+    const list = [];
+    let cur = null;
+    for (const s of samples) {
+      const st = sampleState(s);
+      if (st === 'ok') {
+        if (cur) { list.push(cur); cur = null; }
+        continue;
+      }
+      if (!cur) cur = { start: s[0], end: s[0], bad: 0, warn: 0 };
+      cur.end = s[0];
+      if (st === 'bad') cur.bad++;
+      else cur.warn++;
+    }
+    if (cur) list.push(cur);
+    return list.reverse();
+  }
+
+  function buildHeat(samples, now) {
+    const rank = { warn: 2, bad: 3 };
+    const map = new Map();
+    for (const s of samples) {
+      const h = Math.floor(s[0] / 3600);
+      const st = sampleState(s);
+      if (!map.has(h) || (rank[st] || 1) > (rank[map.get(h)] || 1)) map.set(h, st);
+    }
+    const endH = Math.floor(now / 3600);
+    const startH = endH - UPTIME_WINDOW_H + 1;
+    const label = { ok: '正常', warn: '限流/4xx', bad: '异常' };
+    let html = '';
+    for (let h = startH; h <= endH; h++) {
+      const st = map.get(h);
+      html += `<span class="up-cell ${st || ''}" title="${stamp(h * 3600)} · ${st ? label[st] : '无数据'}"></span>`;
+    }
+    return { html, startH, endH };
+  }
+
+  function renderUptime(data) {
+    const now = Math.floor(Date.now() / 1000);
+    const samples = (Array.isArray(data?.samples) ? data.samples : [])
+      .filter(s => Array.isArray(s) && s[0] > now - UPTIME_WINDOW_H * 3600);
+    $('#upUpdated').textContent = data?.updated ? '更新 ' + stamp(data.updated) : '—';
+
+    if (!samples.length) {
+      setUptimeBadge('', '服务器');
+      $('#upBody').innerHTML = '<div class="up-empty">暂无探测历史：uptime-status 分支尚未生成，等待仓库 Actions 定时任务首次运行。</div>';
+      return;
+    }
+
+    const latest = samples[samples.length - 1];
+    const st = sampleState(latest);
+    const stateText = st === 'ok' ? '正常' : st === 'warn' ? '限流' : '离线';
+    setUptimeBadge(st, stateText);
+    $('#uptimeBtn').title = `GitHub API ${latest[1] || '超时'} · raw ${latest[3] || '超时'} · ${stamp(latest[0])}`;
+
+    const rate = arr => arr.length
+      ? (arr.filter(s => sampleState(s) === 'ok').length / arr.length * 100).toFixed(1) + '%'
+      : '—';
+    const d1 = samples.filter(s => s[0] > now - 86400);
+    const outages = buildOutages(samples);
+    const badCount = outages.filter(o => o.bad > 0).length;
+    const heat = buildHeat(samples, now);
+
+    const outageHtml = outages.length
+      ? outages.slice(0, 12).map(o => {
+          const mins = Math.round((o.end - o.start) / 60) + UPTIME_STEP / 60;
+          const reason = o.bad > 0 ? 'API/raw 不可达或 5xx' : '限流 / 4xx';
+          return `<div class="up-outage ${o.bad > 0 ? 'bad' : ''}">${stamp(o.start)} → ${stamp(o.end)} · ${mins} 分钟<br>${reason}</div>`;
+        }).join('')
+      : '<div class="up-empty">窗口内没有掉线记录</div>';
+
+    $('#upBody').innerHTML = `
+      <div class="up-row"><span>当前</span><b>${stateText} · API ${latest[1] || '超时'}${latest[2] ? ` (${latest[2]}ms)` : ''} / raw ${latest[3] || '超时'}</b></div>
+      <div class="up-row"><span>24 小时可用率</span><b>${rate(d1)}</b></div>
+      <div class="up-row"><span>7 天可用率</span><b>${rate(samples)}</b></div>
+      <div class="up-row"><span>7 天掉线次数</span><b>${badCount} 次</b></div>
+      <div class="up-strip">${heat.html}</div>
+      <div class="up-legend"><span>${stamp(heat.startH * 3600)}</span><span>${stamp(heat.endH * 3600)}</span></div>
+      <div class="up-title">掉线 / 降级记录</div>
+      ${outageHtml}
+    `;
+  }
+
+  async function loadUptime() {
+    try {
+      const res = await fetch(UPTIME_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      renderUptime(await res.json());
+    } catch (err) {
+      setUptimeBadge('', '服务器');
+      $('#upUpdated').textContent = '—';
+      const noData = /404/.test(err.message);
+      $('#upBody').innerHTML = noData
+        ? '<div class="up-empty">暂无探测历史：uptime-status 分支尚未生成。<br>仓库 Actions 首次运行后自动出现，之后每 10 分钟更新一次。</div>'
+        : `<div class="up-empty">读取探测历史失败：${esc(err.message)}</div>`;
+    }
+  }
+
+  $('#uptimeBtn').addEventListener('click', e => {
+    e.stopPropagation();
+    $('#uptimePanel').classList.toggle('open');
+  });
+  $('#uptimePanel').addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => $('#uptimePanel').classList.remove('open'));
+
+  loadUptime();
+  setInterval(loadUptime, 5 * 60 * 1000);
 
   loadCommits();
 })();
