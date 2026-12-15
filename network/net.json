@@ -5,7 +5,8 @@
     "version": "version.json",
     "movement": "mobile_configuration/mobile.json",
     "ui": "ui_configuration/ui.json",
-    "weapon": "weapon_configuration/weapon.json"
+    "weapon": "weapon_configuration/weapon.json",
+    "hardcore": "hardcore_configuration/hardcore.json"
   },
   "timeout": {
     "http": 8.0,

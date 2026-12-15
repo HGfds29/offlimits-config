@@ -15,7 +15,12 @@
     "has_laser": true,
     "flashlight_energy": 6.0,
     "recoil_kick": 0.035,
-    "recoil_recover": 14.0
+    "recoil_recover": 14.0,
+    "durability_max": 100.0,
+    "durability_per_shot": 0.5,
+    "jam_threshold": 60.0,
+    "jam_chance": 0.04,
+    "jam_clear_time": 1.8
   },
   "tactical_mode": {
     "0": "FLASHLIGHT 只开手电",
@@ -30,6 +35,11 @@
     "check_time": "秒（Alt+R 查弹耗时，期间不能开火也不能换弹）",
     "impact_lifetime": "秒（弹着点池化回收时间，池上限 24 个）",
     "recoil_kick": "m（每次开火视模后坐位移）",
-    "recoil_recover": "1/s（后坐回复速度）"
+    "recoil_recover": "1/s（后坐回复速度）",
+    "durability_max": "点（耐久上限，复活时回满）",
+    "durability_per_shot": "点/发（每开一枪消耗的耐久）",
+    "jam_threshold": "点（耐久低于此值后每发有概率卡壳）",
+    "jam_chance": "0~1（低于阈值时每发卡壳概率，卡壳不耗弹）",
+    "jam_clear_time": "秒（卡壳后按 R 排障耗时）"
   }
 }
