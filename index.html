@@ -471,68 +471,66 @@
   .mini-btn .rot { display: inline-block; }
   .mini-btn.spinning .rot { animation: spin .7s linear; }
 
-  /* 文件下拉 */
-  .dropdown { position: relative; }
-  .dd-trigger {
-    height: 32px;
-    min-width: 150px;
-    max-width: 280px;
-    padding: 0 11px;
-    border-radius: 7px;
-    border: 1px solid var(--line);
-    background: var(--panel);
-    color: var(--text);
-    cursor: pointer;
-    font-size: 12px;
-    display: inline-flex;
+  /* 文件菜单（内容区右侧滑出，[ ] 键切换） */
+  .file-menu {
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 260px;
+    background: #0c1017;
+    border-left: 1px solid var(--line);
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    transform: translateX(102%);
+    transition: transform .22s var(--ease);
+    box-shadow: -12px 0 30px rgba(0,0,0,.35);
+  }
+  .file-menu.open { transform: none; }
+  .fm-head {
+    height: 38px;
+    padding: 0 12px;
+    border-bottom: 1px solid var(--line);
+    display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
-    transition: border-color .18s var(--ease);
-  }
-  .dd-trigger:hover { border-color: var(--line-2); }
-  .dd-trigger span:first-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .dd-trigger .caret {
-    width: 0; height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid var(--muted);
-    transition: transform .2s var(--ease);
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--muted);
     flex-shrink: 0;
   }
-  .dropdown.open .dd-trigger .caret { transform: rotate(180deg); }
-  .dd-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    min-width: 240px;
-    max-height: 300px;
-    overflow-y: auto;
-    background: #151d28;
-    border: 1px solid var(--line-2);
-    border-radius: 8px;
-    padding: 4px;
-    z-index: 30;
-    box-shadow: 0 12px 32px rgba(0,0,0,.5);
-    opacity: 0;
-    transform: translateY(-6px) scale(.98);
-    pointer-events: none;
-    transition: opacity .18s var(--ease), transform .2s var(--ease);
-  }
-  .dropdown.open .dd-menu { opacity: 1; transform: none; pointer-events: auto; }
-  .dd-opt {
-    padding: 8px 10px;
-    border-radius: 6px;
+  .fm-right { display: flex; align-items: center; gap: 8px; }
+  .fm-hint { font-family: var(--mono); font-size: 10.5px; color: var(--dim); font-weight: 400; }
+  .fm-toggle {
+    width: 22px; height: 22px;
+    border-radius: 5px;
+    border: 1px solid var(--line);
+    background: var(--panel-2);
+    color: var(--muted);
     cursor: pointer;
-    font-size: 12px;
-    color: #d3dfee;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    line-height: 1;
+    transition: color .15s var(--ease), border-color .15s var(--ease);
+  }
+  .fm-toggle:hover { color: var(--text); border-color: var(--line-2); }
+  .fm-list { flex: 1; overflow-y: auto; padding: 6px; }
+  .fm-item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 7px 9px;
+    border-radius: 6px;
+    font-size: 12.5px;
+    color: var(--text-2);
+    cursor: pointer;
     transition: background .15s var(--ease), color .15s var(--ease);
   }
-  .dd-opt:hover { background: #1d2a3b; }
-  .dd-opt.active { background: var(--blue-bg); color: var(--blue); font-weight: 600; }
+  .fm-item:hover { background: #131b27; color: var(--text); }
+  .fm-item.active { background: #12243a; color: var(--blue); }
+  .fm-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .fm-count { font-family: var(--mono); font-size: 11px; color: var(--dim); flex-shrink: 0; }
+  .fm-item.active .fm-count { color: #7fb9ff; }
 
   .stats {
     margin-left: auto;
@@ -554,7 +552,8 @@
   .stat-pill.bump { animation: pop .32s var(--ease); }
 
   /* 内容区 */
-  .content { flex: 1; overflow-y: auto; padding: 14px 18px 44px; }
+  .content { flex: 1; position: relative; overflow: hidden; }
+  .content-body { height: 100%; overflow-y: auto; padding: 14px 18px 44px; }
 
   /* 折叠容器通用动画 */
   .collapsible {
@@ -1027,13 +1026,7 @@
         <input id="searchInput" placeholder="搜索文件名、schema_version、对象键、路径或数值">
       </div>
       <button class="mini-btn" id="collapseAllBtn">全部收起</button>
-      <div class="dropdown" id="fileDropdown">
-        <button class="dd-trigger" id="ddTrigger">
-          <span id="ddLabel">全部文件</span>
-          <span class="caret"></span>
-        </button>
-        <div class="dd-menu" id="ddMenu"></div>
-      </div>
+      <button class="mini-btn" id="fileMenuBtn">文件</button>
       <div class="stats">
         <span class="stat-pill add" id="pillAdd">+ 新增 0</span>
         <span class="stat-pill del" id="pillDel">- 移除 0</span>
@@ -1042,9 +1035,21 @@
     </div>
 
     <div class="content" id="content">
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
-      <div class="skeleton"></div>
+      <div class="content-body" id="contentBody">
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+        <div class="skeleton"></div>
+      </div>
+      <div class="file-menu" id="fileMenu">
+        <div class="fm-head">
+          <span>文件</span>
+          <div class="fm-right">
+            <span class="fm-hint">[ ] 键切换</span>
+            <button class="fm-toggle" id="fileMenuClose" title="收起">›</button>
+          </div>
+        </div>
+        <div class="fm-list" id="fileMenuList"></div>
+      </div>
     </div>
   </main>
 </div>
@@ -1917,20 +1922,22 @@
     const total = add + del + mod;
     $('#headChangeTotal').textContent = `${total} 处变动`;
 
-    const menu = $('#ddMenu');
-    const items = [`<div class="dd-opt ${state.fileFilter === '__ALL__' ? 'active' : ''}" data-file="__ALL__">全部文件</div>`];
+    const list = $('#fileMenuList');
+    const allTotal = state.files.reduce((s, f) => {
+      const st = countFileStats(f);
+      return s + st.add + st.del + st.mod;
+    }, 0);
+    const items = [`<div class="fm-item ${state.fileFilter === '__ALL__' ? 'active' : ''}" data-file="__ALL__"><span class="fm-name">全部文件</span><span class="fm-count">${allTotal}</span></div>`];
     state.files.forEach(f => {
       const s = countFileStats(f);
       const cnt = s.add + s.del + s.mod;
-      items.push(`<div class="dd-opt ${state.fileFilter === f.filename ? 'active' : ''}" data-file="${esc(f.filename)}">[${esc(f.formatLabel || f.format)}] ${esc(f.filename)} (${cnt})</div>`);
+      items.push(`<div class="fm-item ${state.fileFilter === f.filename ? 'active' : ''}" data-file="${esc(f.filename)}" title="${esc(f.formatLabel || f.format)}"><span class="fm-name">${esc(f.filename)}</span><span class="fm-count">${cnt}</span></div>`);
     });
-    menu.innerHTML = items.join('');
-    $('#ddLabel').textContent = state.fileFilter === '__ALL__' ? '全部文件' : state.fileFilter;
+    list.innerHTML = items.join('');
 
-    menu.querySelectorAll('.dd-opt').forEach(opt => {
+    list.querySelectorAll('.fm-item').forEach(opt => {
       opt.addEventListener('click', () => {
         state.fileFilter = opt.dataset.file;
-        $('#fileDropdown').classList.remove('open');
         renderMain();
       });
     });
@@ -2226,7 +2233,7 @@
   function renderMain() {
     updateHeaderAndStats();
     const filtered = getFilteredFiles();
-    const container = $('#content');
+    const container = $('#contentBody');
 
     if (!filtered.length) {
       container.innerHTML = '<div class="empty">没有匹配的变动记录</div>';
@@ -2337,7 +2344,7 @@
   }
 
   async function loadCommit(commit) {
-    $('#content').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    $('#contentBody').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     setHeadTitle(fmtDateTime(commit.commit.author.date), commit.commit.message.split('\n')[0] || commit.sha.slice(0, 7), [
       `提交 ${commit.sha.slice(0, 7)}`,
       commit.commit.author.name || '未知作者'
@@ -2371,14 +2378,14 @@
       renderTimeline();
       renderMain();
     } catch (err) {
-      $('#content').innerHTML = `<div class="empty">读取失败：${esc(err.message)}</div>`;
+      $('#contentBody').innerHTML = `<div class="empty">读取失败：${esc(err.message)}</div>`;
     }
   }
 
   async function loadCompare(base, head) {
     state.compareMode = true;
     state.selectedCommit = null;
-    $('#content').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
+    $('#contentBody').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     setHeadTitle(`${base} → ${head}`, '版本对比', [`base ${base}`, `head ${head}`]);
 
     try {
@@ -2406,7 +2413,7 @@
       renderTimeline();
       renderMain();
     } catch (err) {
-      $('#content').innerHTML = `<div class="empty">对比失败：${esc(err.message)}</div>`;
+      $('#contentBody').innerHTML = `<div class="empty">对比失败：${esc(err.message)}</div>`;
     }
   }
 
@@ -2436,11 +2443,11 @@
         state.selectedCommit = commits[0];
         await loadCommit(commits[0]);
       } else {
-        $('#content').innerHTML = '<div class="empty">仓库暂无提交</div>';
+        $('#contentBody').innerHTML = '<div class="empty">仓库暂无提交</div>';
       }
     } catch (err) {
       $('#timeline').innerHTML = `<div class="empty">加载失败：${esc(err.message)}</div>`;
-      $('#content').innerHTML = `<div class="empty">无法读取 GitHub API：${esc(err.message)}<br>点击右上角 Token 填入只读 Token 可解除限流。</div>`;
+      $('#contentBody').innerHTML = `<div class="empty">无法读取 GitHub API：${esc(err.message)}<br>点击右上角 Token 填入只读 Token 可解除限流。</div>`;
     }
   }
 
@@ -2465,11 +2472,31 @@
     renderMain();
   });
 
-  $('#ddTrigger').addEventListener('click', e => {
+  function toggleFileMenu(force) {
+    const el = $('#fileMenu');
+    const open = force === undefined ? !el.classList.contains('open') : force;
+    el.classList.toggle('open', open);
+    $('#fileMenuBtn').classList.toggle('active', open);
+  }
+
+  $('#fileMenuBtn').addEventListener('click', e => {
     e.stopPropagation();
-    $('#fileDropdown').classList.toggle('open');
+    toggleFileMenu();
   });
-  document.addEventListener('click', () => $('#fileDropdown').classList.remove('open'));
+  $('#fileMenuClose').addEventListener('click', e => {
+    e.stopPropagation();
+    toggleFileMenu(false);
+  });
+  $('#fileMenu').addEventListener('click', e => e.stopPropagation());
+  document.addEventListener('click', () => toggleFileMenu(false));
+  document.addEventListener('keydown', e => {
+    const tag = (e.target.tagName || '').toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+    if (e.key === '[' || e.key === ']') {
+      e.preventDefault();
+      toggleFileMenu();
+    }
+  });
 
   $('#exportBtn').addEventListener('click', () => {
     const filtered = getFilteredFiles().map(f => ({
@@ -2606,13 +2633,15 @@
 
   function renderUptime(data) {
     const now = Math.floor(Date.now() / 1000);
-    const samples = (Array.isArray(data?.samples) ? data.samples : [])
-      .filter(s => Array.isArray(s) && s[0] > now - UPTIME_WINDOW_H * 3600);
+    const rawSamples = Array.isArray(data?.samples) ? data.samples : [];
+    const samples = rawSamples.filter(s => Array.isArray(s) && s[0] > now - UPTIME_WINDOW_H * 3600);
     $('#upUpdated').textContent = data?.updated ? '更新 ' + stamp(data.updated) : '—';
 
     if (!samples.length) {
       setUptimeBadge('', '服务器');
-      $('#upBody').innerHTML = '<div class="up-empty">暂无探测历史：uptime-status 分支尚未生成，等待仓库 Actions 定时任务首次运行。</div>';
+      $('#upBody').innerHTML = rawSamples.length
+        ? `<div class="up-empty">最近 7 天没有采样，最后一条：${stamp(rawSamples[rawSamples.length - 1][0])}</div>`
+        : '<div class="up-empty">探测数据为空，等待下一次 Actions 定时任务写入。</div>';
       return;
     }
 
@@ -2650,16 +2679,34 @@
     `;
   }
 
-  async function loadUptime() {
+  // 优先走 raw CDN；部分网络访问不了 raw.githubusercontent.com 时回退到 API contents
+  async function fetchUptimeData() {
     try {
       const res = await fetch(UPTIME_URL + '?t=' + Date.now(), { cache: 'no-store' });
-      if (!res.ok) throw new Error('HTTP ' + res.status);
-      renderUptime(await res.json());
+      if (res.ok) return await res.json();
+      if (res.status !== 404) throw new Error('HTTP ' + res.status);
+      throw Object.assign(new Error('HTTP 404'), { notFound: true });
+    } catch (err) {
+      if (err.notFound) throw err;
+    }
+    const headers = { Accept: 'application/vnd.github.raw' };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    const res = await fetch(`https://api.github.com/repos/${OWNER}/${REPO}/contents/status/uptime.json?ref=uptime-status`, { headers, cache: 'no-store' });
+    if (!res.ok) {
+      const e = new Error('HTTP ' + res.status);
+      e.notFound = res.status === 404;
+      throw e;
+    }
+    return JSON.parse(await res.text());
+  }
+
+  async function loadUptime() {
+    try {
+      renderUptime(await fetchUptimeData());
     } catch (err) {
       setUptimeBadge('', '服务器');
       $('#upUpdated').textContent = '—';
-      const noData = /404/.test(err.message);
-      $('#upBody').innerHTML = noData
+      $('#upBody').innerHTML = err.notFound
         ? '<div class="up-empty">暂无探测历史：uptime-status 分支尚未生成。<br>仓库 Actions 首次运行后自动出现，之后每 10 分钟更新一次。</div>'
         : `<div class="up-empty">读取探测历史失败：${esc(err.message)}</div>`;
     }
