@@ -5,12 +5,16 @@
     "fade_speed": 6.0,
     "warn_ratio": 0.3,
     "flash_time": 0.3,
-    "info_time": 2.5
+    "info_time": 2.5,
+    "body_width": 96.0,
+    "body_height": 210.0
   },
   "_units": {
     "fade_speed": "1/s（指数淡入淡出系数，越大越干脆）",
     "warn_ratio": "0~1，体力/手臂体力比例阈值，必须与 player 的锁定线 30% 保持一致",
     "flash_time": "秒（体力不足被拒时闪红时长）",
-    "info_time": "秒（Alt+R 弹药读数停留时长）"
+    "info_time": "秒（Alt+R 查弹读数停留时长）",
+    "body_width": "px（左下角人体图宽度，基准 1920x1080）",
+    "body_height": "px（左下角人体图高度）"
   }
 }
