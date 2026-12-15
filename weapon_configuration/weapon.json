@@ -1,0 +1,33 @@
+{
+  "schema_version": 1,
+  "node": "res://scenes/weapons/weapon.tscn",
+  "weapon": {
+    "weapon_name": "AK-74",
+    "magazine_size": 30,
+    "start_reserve": 90,
+    "fire_rate_rpm": 600.0,
+    "damage": 34.0,
+    "max_range": 120.0,
+    "reload_time": 2.4,
+    "impact_lifetime": 8.0,
+    "has_flashlight": true,
+    "has_laser": true,
+    "flashlight_energy": 6.0,
+    "recoil_kick": 0.035,
+    "recoil_recover": 14.0
+  },
+  "tactical_mode": {
+    "0": "FLASHLIGHT 只开手电",
+    "1": "LASER 只开激光",
+    "2": "BOTH 手电+激光，仅当 has_flashlight 与 has_laser 都为 true 时才出现在切换列表里"
+  },
+  "_units": {
+    "fire_rate_rpm": "发/分钟（自动射击）",
+    "damage": "每发伤害（扣到命中部位血量上）",
+    "max_range": "m（射线长度）",
+    "reload_time": "秒",
+    "impact_lifetime": "秒（弹着点小黑球的存在时间）",
+    "recoil_kick": "m（每次开火视模后坐位移）",
+    "recoil_recover": "1/s（后坐回复速度）"
+  }
+}

@@ -5,6 +5,7 @@
     "walk_speed": 2.6,
     "sprint_speed": 5.4,
     "crouch_speed": 1.3,
+    "prone_speed": 0.7,
     "back_factor": 0.72,
     "strafe_factor": 0.85,
     "accel_rate": 7.0,
@@ -24,27 +25,47 @@
     "stamina_regen": 9.0,
     "jump_cost": 12.0,
     "crouch_cost": 5.0,
-    "stand_cost": 7.0
+    "stand_cost": 7.0,
+    "prone_cost": 8.0,
+    "aim_stamina_max": 100.0,
+    "aim_stamina_drain": 22.0,
+    "aim_stamina_regen": 14.0,
+    "aim_move_factor": 0.55,
+    "aim_fov_scale": 0.72,
+    "aim_lock_ratio": 0.3
   },
   "stance": {
     "stand_height": 1.8,
     "crouch_height": 1.2,
+    "prone_height": 0.8,
     "eye_stand": 1.6,
-    "eye_crouch": 1.02
+    "eye_crouch": 1.02,
+    "eye_prone": 0.32
   },
   "_units": {
     "walk_speed": "m/s",
     "sprint_speed": "m/s",
     "crouch_speed": "m/s",
+    "prone_speed": "m/s",
     "jump_velocity": "m/s (向上初速度)",
     "accel_rate": "1/s (指数平滑系数，越大越粘)",
     "stamina_max": "点",
     "stamina_drain": "点/秒",
     "stamina_regen": "点/秒",
     "jump_cost": "点/次",
+    "crouch_cost": "点/次",
+    "stand_cost": "点/次",
+    "prone_cost": "点/次",
+    "aim_stamina_max": "点 (手臂体力)",
+    "aim_stamina_drain": "点/秒 (按住右键瞄准时)",
+    "aim_stamina_regen": "点/秒",
+    "aim_move_factor": "倍率 (瞄准时移速)",
+    "aim_fov_scale": "倍率 (瞄准时 FOV = 基础 FOV × 此值)",
+    "aim_lock_ratio": "0~1 (手臂体力回到此比例才解除瞄准锁)",
     "bob_amount": "m",
     "lean_offset": "m",
     "mouse_sensitivity": "弧度/像素",
-    "stance.stand_height": "m (const，改 JSON 不生效)"
+    "stance.stand_height": "m (const，改 JSON 不生效)",
+    "stance.prone_height": "m (const，改 JSON 不生效)"
   }
 }
