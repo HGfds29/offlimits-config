@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "node": "res://scenes/weapons/weapon.tscn",
   "weapon": {
     "weapon_name": "AK-74",
@@ -41,7 +41,13 @@
     "damage_falloff_min": 0.55,
     "empty_reload_extra": 0.8,
     "shot_noise_radius": 55.0,
-    "reload_noise_radius": 6.0
+    "reload_noise_radius": 6.0,
+    "dry_fire_cooldown": 0.25,
+    "spread_move_ref_speed": 2.6,
+    "max_impacts": 24,
+    "exposure_flashlight": 1.5,
+    "exposure_laser": 1.3,
+    "exposure_both": 1.8
   },
   "tactical_mode": {
     "0": "FLASHLIGHT 只开手电",
@@ -54,7 +60,7 @@
     "max_range": "m（射线长度）",
     "reload_time": "秒（战术换弹；满弹或备用为 0 时不会开始）",
     "check_time": "秒（Alt+R 查弹耗时，期间不能开火也不能换弹）",
-    "impact_lifetime": "秒（弹着点池化回收时间，池上限 24 个）",
+    "impact_lifetime": "秒（弹着点池化回收时间）",
     "recoil_kick": "m（每次开火视模后坐位移）",
     "recoil_recover": "1/s（视模后坐回复速度）",
     "durability_max": "点（耐久上限，复活时回满）",
@@ -71,7 +77,7 @@
     "recoil_ads_mult": "倍率（瞄准时后坐）",
     "hip_spread_deg": "度（腰射散布半锥角）",
     "ads_spread_deg": "度（瞄准散布半锥角）",
-    "spread_move_add": "度（移动时额外散布，按 walk 2.6m/s 归一）",
+    "spread_move_add": "度（移动时额外散布，按 spread_move_ref_speed 归一）",
     "spread_air_mult": "倍率（空中散布）",
     "spread_lean_mult": "倍率（歪头散布）",
     "spread_crouch_mult": "倍率（蹲下散布）",
@@ -82,6 +88,12 @@
     "damage_falloff_min": "倍率（最远距离伤害倍率）",
     "empty_reload_extra": "秒（空仓换弹额外耗时，多一步拉栓上膛）",
     "shot_noise_radius": "m（枪声噪音半径）",
-    "reload_noise_radius": "m（换弹/拉栓噪音半径）"
+    "reload_noise_radius": "m（换弹/拉栓噪音半径）",
+    "dry_fire_cooldown": "秒（空仓扣扳机后的冷却）",
+    "spread_move_ref_speed": "m/s（移动散布归一参考速度）",
+    "max_impacts": "个（场上弹着点黑球池上限）",
+    "exposure_flashlight": "倍率（只开手电时的暴露倍率，AI 视距 × 此值）",
+    "exposure_laser": "倍率（只开激光时的暴露倍率）",
+    "exposure_both": "倍率（手电+激光同时开时的暴露倍率）"
   }
 }

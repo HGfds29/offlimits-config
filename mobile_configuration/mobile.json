@@ -61,11 +61,11 @@
     "aim_stamina_regen": "点/秒",
     "aim_move_factor": "倍率 (瞄准时移速)",
     "aim_fov_scale": "倍率 (瞄准时 FOV = 基础 FOV × 此值)",
-    "aim_lock_ratio": "0~1 (手臂体力回到此比例才解除瞄准锁)",
+    "aim_lock_ratio": "0~1 (手臂疲劳解锁线：低于此比例抖动线性放大，0 时为 arm_exhausted_sway 倍；不锁开镜，松开瞄准恢复过线才解除疲劳)",
     "bob_amount": "m",
     "lean_offset": "m",
     "mouse_sensitivity": "弧度/像素",
-    "stance.stand_height": "m (const，改 JSON 不生效)",
-    "stance.prone_height": "m (const，改 JSON 不生效)"
+    "stance.stand_height": "m（站姿胶囊高度，已生效，可热更）",
+    "stance.prone_height": "m（趴姿胶囊高度，已生效，可热更）"
   }
 }

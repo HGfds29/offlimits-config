@@ -1,5 +1,5 @@
 {
-  "schema_version": 1,
+  "schema_version": 2,
   "node": "res://scenes/ui/hud.tscn",
   "hud": {
     "fade_speed": 6.0,
@@ -7,14 +7,30 @@
     "flash_time": 0.3,
     "info_time": 2.5,
     "body_width": 96.0,
-    "body_height": 210.0
+    "body_height": 210.0,
+    "hit_marker_time": 0.14,
+    "hit_arc_time": 1.2,
+    "crosshair_dot_radius": 1.8,
+    "hit_arc_radius": 42.0,
+    "info_font_size": 20,
+    "status_font_size": 18,
+    "items_font_size": 14,
+    "round_font_size": 18
   },
   "_units": {
     "fade_speed": "1/s（指数淡入淡出系数，越大越干脆）",
-    "warn_ratio": "0~1，体力/手臂体力比例阈值，必须与 player 的锁定线 30% 保持一致",
+    "warn_ratio": "0~1（体力/手臂体力比例告警线，建议与 player 的 30% 线一致）",
     "flash_time": "秒（体力不足被拒时闪红时长）",
     "info_time": "秒（Alt+R 查弹读数停留时长）",
     "body_width": "px（左下角人体图宽度，基准 1920x1080）",
-    "body_height": "px（左下角人体图高度）"
+    "body_height": "px（左下角人体图高度）",
+    "hit_marker_time": "秒（命中标记停留）",
+    "hit_arc_time": "秒（受击方向弧停留）",
+    "crosshair_dot_radius": "px（静态准星点半径）",
+    "hit_arc_radius": "px（受击弧半径，弧心距屏幕中心 34% 短边）",
+    "info_font_size": "px（提示行字号）",
+    "status_font_size": "px（人体图右侧状态行字号）",
+    "items_font_size": "px（道具库存行字号）",
+    "round_font_size": "px（顶部回合信息字号）"
   }
 }
