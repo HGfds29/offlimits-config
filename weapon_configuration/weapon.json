@@ -9,6 +9,7 @@
     "damage": 34.0,
     "max_range": 120.0,
     "reload_time": 2.4,
+    "check_time": 1.0,
     "impact_lifetime": 8.0,
     "has_flashlight": true,
     "has_laser": true,
@@ -25,8 +26,9 @@
     "fire_rate_rpm": "发/分钟（自动射击）",
     "damage": "每发伤害（扣到命中部位血量上）",
     "max_range": "m（射线长度）",
-    "reload_time": "秒",
-    "impact_lifetime": "秒（弹着点小黑球的存在时间）",
+    "reload_time": "秒（弹匣满或备用为 0 时不会开始）",
+    "check_time": "秒（Alt+R 查弹耗时，期间不能开火也不能换弹）",
+    "impact_lifetime": "秒（弹着点池化回收时间，池上限 24 个）",
     "recoil_kick": "m（每次开火视模后坐位移）",
     "recoil_recover": "1/s（后坐回复速度）"
   }
