@@ -2639,9 +2639,11 @@
 
     if (!samples.length) {
       setUptimeBadge('', '服务器');
-      $('#upBody').innerHTML = rawSamples.length
-        ? `<div class="up-empty">最近 7 天没有采样，最后一条：${stamp(rawSamples[rawSamples.length - 1][0])}</div>`
-        : '<div class="up-empty">探测数据为空，等待下一次 Actions 定时任务写入。</div>';
+      $('#upBody').innerHTML = `
+        <div class="up-row"><span>GitHub 延迟</span><b id="upLatency">${latencyText()}</b></div>
+        <div class="up-empty">${rawSamples.length
+          ? `最近 7 天没有采样，最后一条：${stamp(rawSamples[rawSamples.length - 1][0])}`
+          : '探测数据为空，等待下一次 Actions 定时任务写入。'}</div>`;
       return;
     }
 
@@ -2669,6 +2671,7 @@
 
     $('#upBody').innerHTML = `
       <div class="up-row"><span>当前</span><b>${stateText} · API ${latest[1] || '超时'}${latest[2] ? ` (${latest[2]}ms)` : ''} / raw ${latest[3] || '超时'}</b></div>
+      <div class="up-row"><span>GitHub 延迟</span><b id="upLatency" title="${latencyInfo ? `${latencyInfo.ms} ms / ${latencyInfo.s} s` : ''}">${latencyText()}</b></div>
       <div class="up-row"><span>24 小时可用率</span><b>${rate(d1)}</b></div>
       <div class="up-row"><span>7 天可用率</span><b>${rate(samples)}</b></div>
       <div class="up-row"><span>7 天掉线次数</span><b>${badCount} 次</b></div>
@@ -2700,6 +2703,40 @@
     return JSON.parse(await res.text());
   }
 
+  // ===== GitHub 延迟探测：请求 probe.json，按返回的 time_unit 决定显示 ms / s =====
+  const PROBE_URL = `https://raw.githubusercontent.com/${OWNER}/${REPO}/refs/heads/main/probe.json`;
+  let latencyInfo = null; // { ms, s, unit, error }
+
+  function latencyText() {
+    if (!latencyInfo) return '探测中…';
+    if (latencyInfo.error) return '失败';
+    return latencyInfo.unit === 's' ? `${latencyInfo.s} s` : `${latencyInfo.ms} ms`;
+  }
+
+  async function probeLatency() {
+    const t0 = performance.now();
+    try {
+      const res = await fetch(PROBE_URL + '?t=' + Date.now(), { cache: 'no-store' });
+      const text = await res.text();
+      const ms = Math.round(performance.now() - t0);
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      let unit = 'ms';
+      try {
+        const body = JSON.parse(text);
+        unit = String(body?.time_unit || 'ms').toLowerCase() === 's' ? 's' : 'ms';
+      } catch (_) {}
+      latencyInfo = { ms, s: (ms / 1000).toFixed(2), unit };
+    } catch (_) {
+      const ms = Math.round(performance.now() - t0);
+      latencyInfo = { ms, s: (ms / 1000).toFixed(2), unit: 'ms', error: true };
+    }
+    const el = $('#upLatency');
+    if (el) {
+      el.textContent = latencyText();
+      el.title = `${latencyInfo.ms} ms / ${latencyInfo.s} s`;
+    }
+  }
+
   async function loadUptime() {
     try {
       renderUptime(await fetchUptimeData());
@@ -2715,12 +2752,14 @@
   $('#uptimeBtn').addEventListener('click', e => {
     e.stopPropagation();
     $('#uptimePanel').classList.toggle('open');
+    if ($('#uptimePanel').classList.contains('open')) probeLatency();
   });
   $('#uptimePanel').addEventListener('click', e => e.stopPropagation());
   document.addEventListener('click', () => $('#uptimePanel').classList.remove('open'));
 
+  probeLatency();
   loadUptime();
-  setInterval(loadUptime, 5 * 60 * 1000);
+  setInterval(() => { probeLatency(); loadUptime(); }, 5 * 60 * 1000);
 
   loadCommits();
 })();
