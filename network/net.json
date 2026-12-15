@@ -3,7 +3,9 @@
   "base": "https://raw.githubusercontent.com/HGfds29/offlimits-config/refs/heads/main/",
   "endpoints": {
     "version": "version.json",
-    "movement": "mobile_configuration/mobile.json"
+    "movement": "mobile_configuration/mobile.json",
+    "ui": "ui_configuration/ui.json",
+    "weapon": "weapon_configuration/weapon.json"
   },
   "timeout": {
     "http": 8.0,
