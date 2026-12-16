@@ -113,7 +113,7 @@
     "tracer_width": "m（曳光线粗细）",
     "tracer_lifetime": "秒（曳光停留时长）",
     "tracer_max": "个（曳光节点池上限，超出轮转复用）",
-    "muzzle_converge_min_dist": "m（准星落点离相机近于此距离时改为相机点射，防止枪口越过目标反折）",
+    "muzzle_converge_min_dist": "m（准星落点离相机近于此距离时不做会聚：子弹从枪口沿视线直射，近墙保持枪口视差偏移、不再回到屏幕正中）",
     "muzzle_converge_min_dot": "0~1（枪口→准星落点方向与视线方向的最小点积，低于它则枪口沿视线直射）"
   }
 }
