@@ -438,6 +438,54 @@
     border-bottom: 1px solid var(--line);
     background: #0d1219;
   }
+  .toolbar.hidden { display: none; }
+
+  /* 查看器更新日志 */
+  .log-wrap { max-width: 860px; }
+  .log-intro {
+    padding: 10px 12px;
+    margin-bottom: 14px;
+    border: 1px solid var(--line);
+    border-left: 3px solid var(--blue-line);
+    border-radius: 8px;
+    background: var(--panel);
+    font-size: 12.5px;
+    color: var(--muted);
+    line-height: 1.7;
+  }
+  .log-intro b { color: var(--text-2); }
+  .log-item {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    background: var(--panel);
+    animation: slideUp .24s var(--ease) both;
+    animation-delay: calc(min(var(--i, 0), 10) * 30ms);
+  }
+  .log-item.current { border-color: var(--blue-line); background: #101a28; }
+  .log-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 8px;
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .log-ver {
+    padding: 1px 7px;
+    border: 1px solid var(--blue-line);
+    border-radius: 5px;
+    background: var(--blue-bg);
+    color: var(--blue);
+    font-weight: 700;
+  }
+  .log-sha { color: #9db7d4; }
+  .log-notes { margin: 0; padding-left: 16px; color: var(--text-2); font-size: 12.5px; line-height: 1.75; }
+  .log-notes li::marker { color: var(--blue); }
+  .log-msg { margin-top: 8px; font-family: var(--mono); font-size: 11px; color: var(--dim); }
   .search-wrap {
     flex: 1;
     min-width: 210px;
@@ -944,6 +992,78 @@
       animation-duration: .001ms !important;
       transition-duration: .001ms !important;
     }
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px) {
+    .repo-bar { height: 44px; padding: 0 10px; gap: 6px; }
+    .repo-brand {
+      font-size: 12px;
+      min-width: 0;
+      flex-shrink: 1;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .repo-brand .sub { display: none; }
+    .bar-btn { height: 28px; padding: 0 9px; font-size: 11.5px; flex-shrink: 0; }
+
+    /* 时间线与内容区上下堆叠 */
+    .shell { flex-direction: column; }
+    aside.left {
+      width: 100%;
+      max-height: 32vh;
+      border-right: 0;
+      border-bottom: 1px solid var(--line);
+    }
+    main.right { min-height: 0; }
+
+    .detail-head { padding: 10px 12px; gap: 8px; }
+    .head-left h2 { font-size: 15px; }
+    .head-right { flex-direction: row; flex-wrap: wrap; align-items: flex-start; gap: 6px 10px; }
+    .view-row { font-size: 11.5px; }
+
+    .toolbar { padding: 8px 10px; gap: 6px; }
+    .search-wrap { flex: 1 1 100%; min-width: 0; height: 34px; }
+    .mini-btn { height: 30px; padding: 0 10px; }
+    .stats { width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+    .stat-pill { font-size: 11px; padding: 2px 7px; }
+
+    .content-body { padding: 10px 10px 40px; }
+    .file-banner { flex-wrap: wrap; align-items: flex-start; gap: 6px 8px; padding: 9px 10px; font-size: 12px; }
+    .file-banner .file-count { width: 100%; margin-left: 0; }
+    .file-subnote { padding: 6px 10px; }
+    .zone-list { padding: 8px; }
+
+    .file-menu { width: min(300px, 88vw); }
+
+    .uptime-panel {
+      top: 50px;
+      left: 8px;
+      right: 8px;
+      width: auto;
+      max-height: 76vh;
+    }
+
+    .compare-drawer { flex-direction: column; align-items: stretch; gap: 6px; }
+    .compare-drawer.show { max-height: 380px; padding: 10px; }
+    .compare-drawer label { font-size: 11px; }
+    .compare-drawer input,
+    .compare-drawer select { width: 100%; }
+    .compare-drawer .primary-btn { width: 100%; }
+
+    .modal-card { width: calc(100vw - 24px); padding: 14px; }
+  }
+
+  @media (max-width: 520px) {
+    aside.left { max-height: 27vh; }
+    .c-item { padding: 8px 8px 8px 11px; }
+    .c-title { font-size: 12.5px; }
+    .detail-head .head-right { width: 100%; justify-content: space-between; }
+    .file-tag { font-size: 10px; padding: 1px 5px; }
+    .up-strip { gap: 1px; }
+    .up-cell { height: 13px; }
+    body { padding-bottom: env(safe-area-inset-bottom); }
   }
 </style>
 </head>
@@ -1861,6 +1981,33 @@
     return m ? m[1] : '';
   }
 
+  // tracker 版本号，如 "12/15server9-beta tracker1.2" → 1.2
+  function parseTrackerVersion(message) {
+    if (!message) return '';
+    const m = String(message).match(/tracker[\s_\-]*v?(\d+\.\d+(?:\.\d+)?)/i);
+    return m ? m[1] : '';
+  }
+
+  // 提交信息只带 tracker（不含 game）→ 视为查看器自身更新
+  function isViewerUpdate(commit) {
+    const msg = commit?.commit?.message?.split('\n')[0] || '';
+    return !!parseTrackerVersion(msg) && !parseGameVersion(msg);
+  }
+
+  // 查看器更新日志：按 tracker 版本手写的变更说明，未收录的版本回退显示提交信息
+  const VIEWER_CHANGELOG = {
+    '4.0': [
+      '服务器稳定性面板：Actions 每 10 分钟探测 API / raw 链路，展示可用率、掉线次数与逐小时热力条'
+    ],
+    '5.0': [
+      '新增文件菜单（内容区右侧滑出，[ ] 键切换）',
+      '版本对比改为下拉直接选择两次提交，无需手输 SHA',
+      '默认进入路径视图，文件横幅显示完整文件路径',
+      'GitHub 延迟探测：请求 probe.json，按返回的 time_unit 显示 ms / s',
+      '手机适配：时间线与详情上下堆叠，工具栏与面板自适应窄屏'
+    ]
+  };
+
   function extractVersion(commit, files) {
     const msg = commit?.commit?.message?.split('\n')[0] || '';
     const gameVer = parseGameVersion(msg);
@@ -2343,7 +2490,65 @@
     $('#headSub').innerHTML = subItems.map(s => `<span>${esc(s)}</span>`).join('');
   }
 
+  function setViewerMode(on) {
+    state.viewerMode = on;
+    document.querySelector('.toolbar').classList.toggle('hidden', on);
+    $('#exportBtn').style.display = on ? 'none' : '';
+    if (on) toggleFileMenu(false);
+  }
+
+  // 查看器更新提交：详情区改为更新日志
+  function renderViewerLog(current) {
+    const list = state.commits.filter(isViewerUpdate);
+    const curMsg = current.commit.message.split('\n')[0];
+    const curVer = parseTrackerVersion(curMsg);
+
+    setHeadTitle(
+      fmtDateTime(current.commit.author.date),
+      curVer ? `查看器 v${curVer}` : '查看器更新',
+      [
+        `SHA ${current.sha.slice(0, 7)}`,
+        current.commit.author.name || '未知作者',
+        '查看器更新'
+      ]
+    );
+    $('#headChangeTotal').textContent = `${list.length} 次更新`;
+    renderTimeline();
+
+    const items = list.map((c, i) => {
+      const msg = c.commit.message.split('\n')[0];
+      const ver = parseTrackerVersion(msg);
+      const notes = VIEWER_CHANGELOG[ver] || [];
+      return `
+        <div class="log-item${c.sha === current.sha ? ' current' : ''}" style="--i:${i}">
+          <div class="log-top">
+            <span class="log-ver">v${esc(ver || '?')}</span>
+            <span class="log-date">${esc(fmtDateTime(c.commit.author.date))}</span>
+            <span class="log-sha">${esc(c.sha.slice(0, 7))}</span>
+          </div>
+          ${notes.length ? `<ul class="log-notes">${notes.map(n => `<li>${esc(n)}</li>`).join('')}</ul>` : ''}
+          <div class="log-msg">${esc(msg)}</div>
+        </div>
+      `;
+    }).join('');
+
+    $('#contentBody').innerHTML = `
+      <div class="log-wrap">
+        <div class="log-intro">本页只记录<b>变动查看器</b>自身的更新：提交信息只包含 tracker 版本、不含 game 版本时，会自动归入这里。</div>
+        ${items || '<div class="empty">还没有查看器更新记录。<br>用「… tracker1.x」这类只带 tracker 的提交信息推送后，记录会出现在这里。</div>'}
+      </div>
+    `;
+  }
+
   async function loadCommit(commit) {
+    if (isViewerUpdate(commit)) {
+      state.compareMode = false;
+      state.selectedCommit = commit;
+      setViewerMode(true);
+      renderViewerLog(commit);
+      return;
+    }
+    setViewerMode(false);
     $('#contentBody').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     setHeadTitle(fmtDateTime(commit.commit.author.date), commit.commit.message.split('\n')[0] || commit.sha.slice(0, 7), [
       `提交 ${commit.sha.slice(0, 7)}`,
@@ -2385,6 +2590,7 @@
   async function loadCompare(base, head) {
     state.compareMode = true;
     state.selectedCommit = null;
+    setViewerMode(false);
     $('#contentBody').innerHTML = '<div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div>';
     setHeadTitle(`${base} → ${head}`, '版本对比', [`base ${base}`, `head ${head}`]);
 
@@ -2473,6 +2679,7 @@
   });
 
   function toggleFileMenu(force) {
+    if (state.viewerMode && force !== false) return;
     const el = $('#fileMenu');
     const open = force === undefined ? !el.classList.contains('open') : force;
     el.classList.toggle('open', open);
