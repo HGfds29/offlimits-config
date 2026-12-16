@@ -45,6 +45,10 @@
     "dry_fire_cooldown": 0.25,
     "spread_move_ref_speed": 2.6,
     "max_impacts": 24,
+    "impact_hole_size": 0.036,
+    "impact_grazing_stretch": 2.8,
+    "impact_grazing_narrow": 0.28,
+    "impact_surface_offset": 0.008,
     "exposure_flashlight": 1.5,
     "exposure_laser": 1.3,
     "exposure_both": 1.8
@@ -91,7 +95,11 @@
     "reload_noise_radius": "m（换弹/拉栓噪音半径）",
     "dry_fire_cooldown": "秒（空仓扣扳机后的冷却）",
     "spread_move_ref_speed": "m/s（移动散布归一参考速度）",
-    "max_impacts": "个（场上弹着点黑球池上限）",
+    "max_impacts": "个（场上弹孔对象池上限）",
+    "impact_hole_size": "m（垂直命中时弹孔基础直径；掠射时沿入射方向拉伸成椭圆）",
+    "impact_grazing_stretch": "倍率（掠射拉伸：长轴 = 基础直径 × (1 + 掠射度 × 此值)）",
+    "impact_grazing_narrow": "0~0.9（掠射时短轴收窄比例）",
+    "impact_surface_offset": "m（弹孔沿表面法线抬起的距离，防止与墙面 z-fighting）",
     "exposure_flashlight": "倍率（只开手电时的暴露倍率，AI 视距 × 此值）",
     "exposure_laser": "倍率（只开激光时的暴露倍率）",
     "exposure_both": "倍率（手电+激光同时开时的暴露倍率）"

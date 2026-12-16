@@ -1,5 +1,5 @@
 {
-  "schema_version": 2,
+  "schema_version": 3,
   "node": "res://scenes/ui/hud.tscn",
   "hud": {
     "fade_speed": 6.0,
@@ -15,7 +15,12 @@
     "info_font_size": 20,
     "status_font_size": 18,
     "items_font_size": 14,
-    "round_font_size": 18
+    "round_font_size": 18,
+    "stamina_bar_width": 360.0,
+    "stamina_bar_height": 10.0,
+    "arm_bar_width": 280.0,
+    "arm_bar_height": 6.0,
+    "toast_width": 660.0
   },
   "_units": {
     "fade_speed": "1/s（指数淡入淡出系数，越大越干脆）",
@@ -31,6 +36,11 @@
     "info_font_size": "px（提示行字号）",
     "status_font_size": "px（人体图右侧状态行字号）",
     "items_font_size": "px（道具库存行字号）",
-    "round_font_size": "px（顶部回合信息字号）"
+    "round_font_size": "px（顶部回合信息字号）",
+    "stamina_bar_width": "px（底部体力条宽度）",
+    "stamina_bar_height": "px（底部体力条高度）",
+    "arm_bar_width": "px（手臂体力条宽度）",
+    "arm_bar_height": "px（手臂体力条高度）",
+    "toast_width": "px（提示浮条最大宽度）"
   }
 }
